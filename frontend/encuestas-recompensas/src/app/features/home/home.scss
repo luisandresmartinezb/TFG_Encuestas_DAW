@@ -1,0 +1,108 @@
+
+.beneficios {
+  padding: 65px 24px;
+  background: #f7f9fc;
+  text-align: center;
+
+  h2 {
+    margin: 0 0 35px;
+    font-size: 2rem;
+    color: #152342;
+  }
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.tarjeta {
+  min-width: 0;
+  padding: 28px 24px;
+  background: white;
+  border: 1px solid #e5ebf3;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(15, 35, 70, 0.06);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 35px rgba(15, 35, 70, 0.14);
+  }
+
+  .icono {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 150px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #08172e;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    color: #172849;
+    margin: 0 0 12px;
+  }
+
+  p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #64748b;
+    margin: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .beneficios {
+    padding: 45px 16px;
+  }
+
+  .tarjetas {
+    grid-template-columns: 1fr;
+  }
+
+  .tarjeta {
+    padding: 20px;
+
+    .icono {
+      height: 170px;
+    }
+  }
+}
+
+.hero{padding:90px 24px;background:linear-gradient(120deg,#112444,#075985);
+color:white;text-align:center}
+.hero-content{max-width:780px;margin:auto}
+.hero h1{font-size:clamp(2rem,4vw,3.5rem);
+  line-height:1.15;margin:22px 0}.hero p{font-size:1.15rem;
+  line-height:1.7;color:#dceeff}.etiqueta{display:inline-block;
+  background:#ffffff1c;padding:9px 18px;border-radius:99px}
+  .botones{display:flex;justify-content:center;
+  gap:14px;flex-wrap:wrap;margin-top:28px}.btn{padding:13px 24px;border-radius:10px;
+  font-weight:700}.btn.principal{background:#00b8e4;color:#07213a}
+  .btn.secundario{border:1px solid #b8d8f0;color:white}.tarjeta 
+  .icono{height:132px}.tarjeta 
+  .icono img{object-fit:contain;max-width:220px}
+\n.tarjeta { text-decoration:none; color:inherit; cursor:pointer;
+   transition:transform .2s, box-shadow .2s; }
+   \n.tarjeta:hover { transform:translateY(-5px); box-shadow:0 12px 26px rgba(0,170,255,.16); }
+   \n.tarjeta:focus-visible { outline:3px solid #00aacc; outline-offset:4px; }

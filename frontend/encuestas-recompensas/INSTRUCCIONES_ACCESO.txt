@@ -1,0 +1,21 @@
+ENCUESTADOS - DEMO DE LOGIN Y NAVEGACIÓN
+
+Desde frontend/encuestas-recompensas:
+  npm install
+  npm start
+
+Abrir http://localhost:4200
+
+USUARIO:
+  usuario@demo.com
+  Usuario123!
+
+ADMINISTRADOR:
+  admin@demo.com
+  Admin123!
+
+Las tres tarjetas de inicio ahora navegan. Encuestas y Recompensas requieren sesión.
+Las contraseñas se ocultan por defecto y se pueden mostrar.
+
+IMPORTANTE: cuentas de demostración definidas en el frontend, NO aptas para producción.
+El registro todavía es una maqueta. Para cuentas reales se necesita backend y base de datos.
