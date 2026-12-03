@@ -1,1 +1,106 @@
-<p>perfil works!</p>
+<main class="workspace">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">TU ESPACIO PERSONAL</span>
+      <h1>Mi perfil</h1>
+      <p>Actualiza tus datos y dale tu estilo a la cuenta.</p>
+    </div>
+    <a class="back-link" [routerLink]="auth.usuario()?.rol === 'ADMIN' ? '/admin' : '/dashboard'"
+      >← Volver a mi panel</a
+    >
+  </header>
+  <form class="profile-card" [formGroup]="form" (ngSubmit)="guardar()">
+    <section class="profile-intro" aria-labelledby="photo-title">
+      @if (imagen()) {
+        <img
+          [src]="imagen()"
+          alt="Vista previa de tu foto"
+          class="avatar"
+          width="112"
+          height="112"
+        />
+      } @else {
+        <div class="avatar placeholder" aria-label="Sin fotografía">
+          {{ form.controls.nombre.value.slice(0, 1).toUpperCase() || '?' }}
+        </div>
+      }
+      <div>
+        <span class="pill">{{
+          auth.usuario()?.rol === 'ADMIN' ? 'Administrador' : 'Usuario'
+        }}</span>
+        <h2 id="photo-title">Tu fotografía</h2>
+        <label for="profile-photo">Seleccionar foto</label>
+        <p id="photo-help">JPG, PNG o WebP · máximo 1 MB</p>
+        <input
+          id="profile-photo"
+          class="photo-input"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          aria-describedby="photo-help"
+          (change)="foto($event)"
+        />
+        <button
+          class="secondary"
+          type="button"
+          [disabled]="!imagen() && !leyendo()"
+          (click)="quitarFoto()"
+        >
+          Quitar foto
+        </button>
+      </div>
+    </section>
+    <h2>Información personal</h2>
+    <p>El correo identifica tu cuenta y no se modifica desde este formulario.</p>
+    <div class="form-grid">
+      <label
+        >Nombre *<input
+          formControlName="nombre"
+          autocomplete="given-name"
+          maxlength="80"
+          [attr.aria-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid"
+          aria-describedby="name-error"
+      /></label>
+      <label
+        >Apellidos<input formControlName="apellidos" autocomplete="family-name" maxlength="120"
+      /></label>
+      <label>Nick<input formControlName="nick" autocomplete="nickname" maxlength="40" /></label>
+      <label
+        >Teléfono<input
+          formControlName="telefono"
+          type="tel"
+          autocomplete="tel"
+          maxlength="20"
+          [attr.aria-invalid]="form.controls.telefono.touched && form.controls.telefono.invalid"
+          aria-describedby="phone-error"
+      /></label>
+      <label
+        >Correo electrónico<input
+          [value]="auth.usuario()?.email"
+          type="email"
+          readonly
+          autocomplete="email"
+      /></label>
+    </div>
+    <p id="name-error" class="error">
+      @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+        Introduce un nombre válido de hasta 80 caracteres.
+      }
+    </p>
+    <p id="phone-error" class="error">
+      @if (form.controls.telefono.touched && form.controls.telefono.invalid) {
+        Introduce un teléfono válido.
+      }
+    </p>
+    <div class="save-bar">
+      <button class="action" type="submit" [disabled]="leyendo()">
+        {{ leyendo() ? 'Procesando foto…' : 'Guardar cambios' }}</button
+      ><span>Los campos con * son obligatorios.</span>
+    </div>
+    <p role="status" aria-live="polite">{{ mensaje() }}</p>
+    <p role="alert" class="error">{{ error() }}</p>
+  </form>
+  <p class="demo-note">
+    Modo demostración: los perfiles se guardan en este navegador por cuenta. La sincronización entre
+    dispositivos requiere conectar el servidor.
+  </p>
+</main>

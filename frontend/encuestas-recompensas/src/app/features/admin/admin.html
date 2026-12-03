@@ -1,7 +1,314 @@
-<main class="page"><section class="panel">
-        <h1>Panel de administración</h1>
-    <p class="muted">Zona de gestión .Solo accesible en el modo demo de administrador.</p>
-    <div class="tiles"><div class="tile"><h3>Usuarios</h3>Gestión pendiente de backend</div>
-    <div class="tile"><h3>Encuestas</h3>Crear y editar encuestas</div>
-    <div class="tile"><h3>Recompensas</h3>Gestionar premios</div><div class="tile">
-        <h3>Estadísticas</h3>Informes y actividad</div></div></section></main>
+<main class="admin-layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">Administración</div>
+    <p>Encuestados · Demo</p>
+    <nav aria-label="Secciones de administración">
+      <button
+        [class.selected]="tab === 'resumen'"
+        [attr.aria-current]="tab === 'resumen' ? 'page' : null"
+        (click)="cambiar('resumen')"
+      >
+        Resumen
+      </button>
+      <button
+        [class.selected]="tab === 'usuarios'"
+        [attr.aria-current]="tab === 'usuarios' ? 'page' : null"
+        (click)="cambiar('usuarios')"
+      >
+        Usuarios
+      </button>
+      <button
+        [class.selected]="tab === 'encuestas'"
+        [attr.aria-current]="tab === 'encuestas' ? 'page' : null"
+        (click)="cambiar('encuestas')"
+      >
+        Encuestas
+      </button>
+      <button
+        [class.selected]="tab === 'recompensas'"
+        [attr.aria-current]="tab === 'recompensas' ? 'page' : null"
+        (click)="cambiar('recompensas')"
+      >
+        Recompensas y cheques
+      </button>
+      <button
+        [class.selected]="tab === 'estadisticas'"
+        [attr.aria-current]="tab === 'estadisticas' ? 'page' : null"
+        (click)="cambiar('estadisticas')"
+      >
+        Resultados
+      </button>
+      <a routerLink="/perfil">Mi perfil y fotografía</a><a routerLink="/">← Ir al inicio</a>
+    </nav>
+  </aside>
+  <section class="admin-content">
+    @if (tab === 'resumen') {
+      <span class="eyebrow">VISTA GENERAL</span>
+      <h1>Panel de administración</h1>
+      <p>Encuestas, participantes y recompensas en un solo lugar.</p>
+      <div class="metrics">
+        <article class="metric">
+          <span>Usuarios de prueba</span><strong>{{ demo.datos().usuarios.length }}</strong>
+        </article>
+        <article class="metric">
+          <span>Encuestas activas</span><strong>{{ activas() }}</strong>
+        </article>
+        <article class="metric">
+          <span>Respuestas recibidas</span><strong>{{ demo.datos().respuestas.length }}</strong>
+        </article>
+      </div>
+      <h2>Acciones rápidas</h2>
+      <div class="feature-grid">
+        <button class="feature" (click)="cambiar('usuarios')">Gestionar usuarios →</button
+        ><button class="feature" (click)="cambiar('encuestas')">Crear encuesta →</button
+        ><button class="feature" (click)="cambiar('recompensas')">Gestionar cheques →</button>
+      </div>
+    }
+    @if (tab === 'usuarios') {
+      <span class="eyebrow">PARTICIPANTES</span>
+      <h1>Gestión de usuarios</h1>
+      <p>
+        Activa o suspende la participación de las cuentas de prueba. Los roles y las altas reales se
+        gestionarán en el servidor.
+      </p>
+      <div class="data-card">
+        <table>
+          <caption class="sr-only">
+            Cuentas de demostración
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col">Correo</th>
+              <th scope="col">Rol</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of demo.datos().usuarios; track u.correo) {
+              <tr>
+                <td>{{ u.nombre }}</td>
+                <td>{{ u.correo }}</td>
+                <td>
+                  <span class="pill">{{ u.rol === 'ADMIN' ? 'Administrador' : 'Usuario' }}</span>
+                </td>
+                <td>{{ u.activo ? 'Activo' : 'Suspendido' }}</td>
+                <td>
+                  <button
+                    class="action"
+                    [disabled]="u.correo === auth.usuario()?.email"
+                    (click)="demo.cambiarUsuario(u.correo)"
+                    [attr.aria-label]="(u.activo ? 'Suspender a ' : 'Activar a ') + u.nombre"
+                  >
+                    {{ u.activo ? 'Suspender' : 'Activar' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (tab === 'encuestas') {
+      <span class="eyebrow">ESCUCHA A TU COMUNIDAD</span>
+      <h1>Gestión de encuestas</h1>
+      <form class="editor-card" [formGroup]="encuesta" (ngSubmit)="crearEncuesta()">
+        <h2>Nueva encuesta</h2>
+        <div class="form-grid">
+          <label>Título *<input formControlName="titulo" maxlength="120" required /></label
+          ><label
+            >Puntos *<input
+              type="number"
+              min="1"
+              max="10000"
+              step="1"
+              formControlName="puntos"
+              required
+          /></label>
+          <label class="full-width"
+            >Descripción<textarea formControlName="descripcion" rows="2" maxlength="500"></textarea>
+          </label>
+          <label class="full-width"
+            >Preguntas *<textarea
+              formControlName="preguntas"
+              rows="4"
+              maxlength="2500"
+              required
+              aria-describedby="questions-help"
+            ></textarea>
+          </label>
+        </div>
+        <p id="questions-help">
+          Escribe una pregunta por línea: de 1 a 10 preguntas, máximo 250 caracteres cada una. Se
+          responderán de 1 a 5 estrellas.
+        </p>
+        @if (encuesta.touched && encuesta.invalid) {
+          <p class="error">
+            Completa título y preguntas. Los puntos deben ser un entero entre 1 y 10 000.
+          </p>
+        }
+        <button class="action" type="submit">Publicar encuesta</button>
+      </form>
+      <div class="data-card">
+        @for (e of demo.datos().encuestas; track e.id) {
+          <div class="data-row">
+            <div>
+              <strong>{{ e.titulo }}</strong>
+              <p>
+                {{ e.puntos }} puntos · {{ e.preguntas.length }} preguntas ·
+                {{ e.activa ? 'Activa' : 'Pausada' }}
+              </p>
+            </div>
+            <button
+              class="action"
+              (click)="demo.cambiarEncuesta(e.id)"
+              [attr.aria-label]="(e.activa ? 'Pausar ' : 'Activar ') + e.titulo"
+            >
+              {{ e.activa ? 'Pausar' : 'Activar' }}
+            </button>
+          </div>
+        } @empty {
+          <p>No hay encuestas. Crea la primera.</p>
+        }
+      </div>
+    }
+    @if (tab === 'recompensas') {
+      <span class="eyebrow">RECONOCE LA PARTICIPACIÓN</span>
+      <h1>Recompensas y cheques</h1>
+      <form class="editor-card" [formGroup]="premio" (ngSubmit)="crearPremio()">
+        <h2>Nueva recompensa</h2>
+        <div class="form-grid">
+          <label>Nombre *<input formControlName="nombre" maxlength="120" required /></label
+          ><label
+            >Coste en puntos *<input
+              formControlName="puntos"
+              type="number"
+              min="1"
+              max="100000"
+              step="1"
+              required
+          /></label>
+        </div>
+        @if (premio.touched && premio.invalid) {
+          <p class="error">Introduce un nombre y un coste entero entre 1 y 100 000.</p>
+        }
+        <button class="action" type="submit">Añadir recompensa</button>
+      </form>
+      <div class="data-card">
+        @for (p of demo.datos().premios; track p.id) {
+          <div class="data-row">
+            <div>
+              <strong>{{ p.nombre }}</strong>
+              <p>{{ p.puntos }} puntos · {{ p.activo ? 'Disponible' : 'Pausada' }}</p>
+            </div>
+            <button
+              class="action"
+              (click)="demo.cambiarPremio(p.id)"
+              [attr.aria-label]="(p.activo ? 'Pausar ' : 'Activar ') + p.nombre"
+            >
+              {{ p.activo ? 'Pausar' : 'Activar' }}
+            </button>
+          </div>
+        }
+      </div>
+      <h2>Solicitudes de cheques</h2>
+      <div class="data-card">
+        <table>
+          <caption class="sr-only">
+            Historial de canjes
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Participante</th>
+              <th scope="col">Recompensa</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of demo.datos().cheques; track c.id) {
+              <tr>
+                <td>{{ c.correo }}</td>
+                <td>{{ c.nombre }}</td>
+                <td>{{ c.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ c.estado }}</td>
+                <td>
+                  <button
+                    class="action"
+                    [disabled]="c.estado === 'entregado'"
+                    (click)="demo.entregarCheque(c.id)"
+                  >
+                    Marcar entregado
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">Todavía no se han solicitado cheques.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (tab === 'estadisticas') {
+      <span class="eyebrow">LA OPINIÓN EN DATOS</span>
+      <h1>Resultados</h1>
+      <div class="metrics">
+        <article class="metric">
+          <span>Respuestas recibidas</span><strong>{{ demo.datos().respuestas.length }}</strong>
+        </article>
+        <article class="metric">
+          <span>Cheques solicitados</span><strong>{{ demo.datos().cheques.length }}</strong>
+        </article>
+        <article class="metric">
+          <span>Encuestas activas</span><strong>{{ activas() }}</strong>
+        </article>
+      </div>
+      <div class="data-card">
+        <table>
+          <caption>
+            Valoración media por encuesta (1 a 5)
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Encuesta</th>
+              <th scope="col">Media</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of demo.datos().encuestas; track e.id) {
+              <tr>
+                <td>{{ e.titulo }}</td>
+                <td>{{ demo.promedio(e.id) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <h2>Últimas respuestas</h2>
+      <div class="data-card">
+        @for (r of demo.datos().respuestas; track r.id) {
+          <div class="data-row">
+            <div>
+              <strong>{{ r.titulo }}</strong>
+              <p>{{ r.correo }} · {{ r.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
+              <p>Valoraciones: {{ r.valores.join(' / ') }}</p>
+            </div>
+            <span class="pill">+{{ r.puntos }} puntos</span>
+          </div>
+        } @empty {
+          <p>Los resultados aparecerán cuando un usuario responda una encuesta.</p>
+        }
+      </div>
+    }
+    <p role="status">{{ mensaje() }}</p>
+    <p role="alert" class="error">{{ demo.error() }}</p>
+    <p class="demo-note">
+      Modo demostración. Los cambios se comparten únicamente entre las cuentas de este navegador. No
+      se emiten cheques reales. La autorización y la persistencia definitiva requieren la API.
+    </p>
+  </section>
+</main>

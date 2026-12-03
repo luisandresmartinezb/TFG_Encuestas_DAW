@@ -1,39 +1,59 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 export type Rol = 'USER' | 'ADMIN';
-export interface Sesion { nombre: string; email: string; rol: Rol; }
-@Injectable({providedIn:'root'})
+export interface Sesion {
+  nombre: string;
+  email: string;
+  rol: Rol;
+}
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  // Solo DEMOSTRACIÓN local. Nunca usar credenciales fijas en producción.
+  private readonly router = inject(Router);
   private readonly estado = signal<Sesion | null>(this.leerSesion());
   readonly usuario = this.estado.asReadonly();
   readonly autenticado = computed(() => this.estado() !== null);
-  constructor(private router: Router) {}
   private leerSesion(): Sesion | null {
     try {
-      const raw = sessionStorage.getItem('encuestados_demo_sesion');
-      if (!raw) return null;
-      const data = JSON.parse(raw) as Sesion;
-      return data.rol === 'ADMIN' || data.rol === 'USER' ? data : null;
-    } catch { return null; }
+      const data: unknown = JSON.parse(sessionStorage.getItem('encuestados_demo_sesion') ?? 'null');
+      if (!data || typeof data !== 'object') return null;
+      const d = data as Record<string, unknown>;
+      if (
+        typeof d['nombre'] !== 'string' ||
+        typeof d['email'] !== 'string' ||
+        !['USER', 'ADMIN'].includes(String(d['rol']))
+      )
+        return null;
+      return d as unknown as Sesion;
+    } catch {
+      return null;
+    }
   }
+  // Solo demostración: estas credenciales no constituyen autenticación real.
   entrar(email: string, password: string): boolean {
     const correo = email.trim().toLowerCase();
-    let sesion: Sesion | null = null;
-    if (correo === 'usuario@demo.com' && password === 'Usuario123!') {
-      sesion = { nombre: 'Usuario de prueba', email: correo, rol: 'USER' };
-    } else if (correo === 'admin@demo.com' && password === 'Admin123!') {
-      sesion = { nombre: 'Administrador', email: correo, rol: 'ADMIN' };
-    }
+    const sesion: Sesion | null =
+      correo === 'usuario@demo.com' && password === 'Usuario123!'
+        ? { nombre: 'Usuario de prueba', email: correo, rol: 'USER' }
+        : correo === 'admin@demo.com' && password === 'Admin123!'
+          ? { nombre: 'Administrador', email: correo, rol: 'ADMIN' }
+          : null;
     if (!sesion) return false;
+    try {
+      sessionStorage.setItem('encuestados_demo_sesion', JSON.stringify(sesion));
+    } catch {
+      return false;
+    }
     this.estado.set(sesion);
-    sessionStorage.setItem('encuestados_demo_sesion', JSON.stringify(sesion));
     void this.router.navigateByUrl(sesion.rol === 'ADMIN' ? '/admin' : '/dashboard');
     return true;
   }
   salir(): void {
     this.estado.set(null);
-    sessionStorage.removeItem('encuestados_demo_sesion');
+    try {
+      sessionStorage.removeItem('encuestados_demo_sesion');
+    } catch {
+      /* La sesión en memoria ya está cerrada. */
+    }
     void this.router.navigateByUrl('/');
   }
 }

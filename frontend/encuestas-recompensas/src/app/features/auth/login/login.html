@@ -1,18 +1,41 @@
 <main class="page">
   <section class="panel auth-card">
     <h1>Iniciar sesión</h1>
-    <p class="muted">Accede a tu espacio personal.</p>
+    <p class="muted">Accede a tu espacio personal de demostración.</p>
     <form [formGroup]="form" (ngSubmit)="iniciarSesion()">
-      <label class="form-field">Correo electrónico
-        <input type="email" autocomplete="username" formControlName="email" placeholder="tu@correo.com">
+      <label class="form-field"
+        >Correo electrónico
+        <input
+          type="email"
+          autocomplete="username"
+          formControlName="email"
+          maxlength="254"
+          required
+          placeholder="tu@correo.com"
+        />
       </label>
-      <label class="form-field">Contraseña
+      <label class="form-field"
+        >Contraseña
         <div class="password-row">
-          <input [type]="mostrar ? 'text' : 'password'" autocomplete="current-password" formControlName="password">
-          <button type="button" (click)="mostrar=!mostrar" [attr.aria-label]="mostrar?'Ocultar contraseña':'Mostrar contraseña'">{{mostrar?'Ocultar':'Mostrar'}}</button>
+          <input
+            [type]="mostrar ? 'text' : 'password'"
+            autocomplete="current-password"
+            formControlName="password"
+            maxlength="128"
+            required
+          />
+          <button
+            type="button"
+            (click)="mostrar = !mostrar"
+            [attr.aria-label]="mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            {{ mostrar ? 'Ocultar' : 'Mostrar' }}
+          </button>
         </div>
       </label>
-      @if(error){<p class="error" role="alert">{{error}}</p>}
+      @if (error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
       <button class="btn-primary" type="submit" [disabled]="form.invalid">Entrar</button>
     </form>
     <p>¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></p>

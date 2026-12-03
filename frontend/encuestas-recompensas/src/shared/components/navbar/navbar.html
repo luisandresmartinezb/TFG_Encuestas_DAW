@@ -1,1 +1,33 @@
-<header class="navbar"><a routerLink="/" class="logo"><img src="/images/logo-encuestados.png" alt="Encuestados" class="logo-imagen"></a><nav aria-label="Menú principal"><a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{exact:true}">Inicio</a>@if(auth.usuario();as u){@if(u.rol==='ADMIN'){<a routerLink="/admin">Administración</a>}@else{<a routerLink="/dashboard">Mi panel</a><a routerLink="/encuestas">Encuestas</a><a routerLink="/recompensas">Recompensas</a><a routerLink="/perfil">Mi perfil</a>}<button class="btn-registro" type="button" (click)="auth.salir()">Salir</button>}@else{<a routerLink="/login">Iniciar sesión</a><a routerLink="/registro" class="btn-registro">Registrarse</a>}</nav></header>
+<header class="navbar">
+  <a routerLink="/" class="logo"
+    ><img
+      ngSrc="/images/logo-encuestados.png"
+      width="260"
+      height="75"
+      priority
+      alt="Encuestados"
+      class="logo-imagen"
+  /></a>
+  <nav aria-label="Menú principal">
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }"
+      >Inicio</a
+    >
+    @if (auth.usuario(); as u) {
+      @if (u.rol === 'ADMIN') {
+        <a routerLink="/admin">Administración</a>
+      } @else {
+        <a routerLink="/dashboard">Mi panel</a><a routerLink="/encuestas">Encuestas</a
+        ><a routerLink="/recompensas">Recompensas</a>
+      }
+      <a routerLink="/perfil" routerLinkActive="activo" class="profile-link">
+        @if (profiles.perfil().foto) {
+          <img [src]="profiles.perfil().foto" alt="" width="32" height="32" />
+        }
+        <span>Mi perfil</span></a
+      ><button class="btn-registro" type="button" (click)="auth.salir()">Salir</button>
+    } @else {
+      <a routerLink="/login">Iniciar sesión</a
+      ><a routerLink="/registro" class="btn-registro">Registrarse</a>
+    }
+  </nav>
+</header>

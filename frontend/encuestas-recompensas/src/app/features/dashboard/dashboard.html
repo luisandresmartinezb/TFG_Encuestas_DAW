@@ -1,1 +1,65 @@
-<main class="page"><section class="panel"><h1>Mi panel de usuario</h1><p class="muted">Bienvenido a Encuestados. Aquí tendrás tus encuestas, puntos y recompensas.</p><div class="tiles"><a class="tile" routerLink="/encuestas"><h3>Encuestas</h3>Responder encuestas</a><a class="tile" routerLink="/recompensas"><h3>Recompensas</h3>Consultar premios</a><a class="tile" routerLink="/perfil"><h3>Mi perfil</h3>Mis datos</a></div></section></main>
+<main class="workspace">
+  <header class="welcome">
+    <div>
+      <span class="eyebrow">TU ESPACIO PERSONAL</span>
+      <h1>¡Hola, {{ demo.datos().perfil.nombre }}!</h1>
+      <p>Cada opinión cuenta. Sigue avanzando hacia tu próxima recompensa.</p>
+    </div>
+    <a routerLink="/perfil" class="action">Editar perfil →</a>
+  </header>
+  <section class="metrics" aria-label="Resumen de participación">
+    <article class="metric">
+      <span>Encuestas completadas</span><strong>{{ demo.datos().completadas.length }}</strong>
+    </article>
+    <article class="metric">
+      <span>Puntos disponibles</span><strong>{{ demo.puntos() }}</strong>
+    </article>
+    <article class="metric">
+      <span>Premios canjeados</span><strong>{{ demo.datos().canjes.length }}</strong>
+    </article>
+  </section>
+  <div class="daily-banner">
+    <div>
+      <h2>Tu actividad de hoy</h2>
+      <p>
+        Has completado {{ demo.realizadasHoy() }} de 3 encuestas. Te quedan
+        {{ demo.restantesHoy() }}.
+      </p>
+    </div>
+    <a routerLink="/encuestas" class="action">Ver encuestas</a>
+  </div>
+  <h2>¿Qué quieres hacer hoy?</h2>
+  <section class="feature-grid">
+    <a routerLink="/encuestas" class="feature"
+      ><span class="pill">01 · Participa</span>
+      <h3>Mis encuestas</h3>
+      <p>Responde preguntas con valoraciones de 1 a 5 estrellas.</p>
+      <span>Ir a encuestas →</span></a
+    ><a routerLink="/recompensas" class="feature"
+      ><span class="pill">02 · Disfruta</span>
+      <h3>Recompensas</h3>
+      <p>Consulta el catálogo y el estado de tus cheques.</p>
+      <span>Ver premios →</span></a
+    ><a routerLink="/perfil" class="feature"
+      ><span class="pill">03 · Personaliza</span>
+      <h3>Mi perfil</h3>
+      <p>Actualiza tu fotografía y tus datos personales.</p>
+      <span>Editar datos →</span></a
+    >
+  </section>
+  <h2>Tu actividad reciente</h2>
+  <div class="data-card">
+    @for (r of demo.misRespuestas(); track r.id) {
+      <div class="data-row">
+        <strong>{{ r.titulo }}</strong
+        ><span class="pill">+{{ r.puntos }} puntos</span>
+      </div>
+    } @empty {
+      <p>Todavía no has respondido encuestas. ¡Empieza con la primera!</p>
+    }
+  </div>
+  <p class="demo-note">
+    Datos de demostración guardados por cuenta en este navegador. La sincronización con MongoDB
+    requiere conectar la API.
+  </p>
+</main>

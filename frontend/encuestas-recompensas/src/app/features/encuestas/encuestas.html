@@ -1,1 +1,75 @@
-<p>encuestas works!</p>
+<main class="workspace">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">PARTICIPA Y SUMA</span>
+      <h1>Mis encuestas</h1>
+      <p>Tu opinión cuenta. Responde y consigue puntos.</p>
+    </div>
+    <span class="pill">{{ demo.restantesHoy() }} de 3 disponibles hoy</span>
+  </header>
+  <p role="status">{{ mensaje() }}</p>
+  <p role="alert" class="error">{{ demo.error() }}</p>
+  @if (seleccionada(); as e) {
+    <section class="profile-card" aria-labelledby="survey-title">
+      <h2 id="survey-title" tabindex="-1">{{ e.titulo }}</h2>
+      <p>{{ e.descripcion }} · +{{ e.puntos }} puntos</p>
+      <p>Valora cada pregunta de 1 (muy insatisfecho) a 5 (muy satisfecho).</p>
+      <form (ngSubmit)="enviar()">
+        @for (p of e.preguntas; track $index; let i = $index) {
+          <fieldset class="rating">
+            <legend>{{ i + 1 }}. {{ p }}</legend>
+            @for (n of [1, 2, 3, 4, 5]; track n) {
+              <label class="star-option" [class.chosen]="respuestas.at(i).value === n"
+                ><input
+                  type="radio"
+                  [formControl]="respuestas.at(i)"
+                  [value]="n"
+                  [name]="'pregunta-' + i"
+                /><span aria-hidden="true">★</span><span>{{ n }}</span
+                ><span class="sr-only"> de 5 estrellas</span></label
+              >
+            }
+            @if (respuestas.at(i).touched && respuestas.at(i).invalid) {
+              <p class="error">Selecciona una valoración.</p>
+            }
+          </fieldset>
+        }
+        <div class="save-bar">
+          <button class="action" type="submit">Enviar respuestas</button
+          ><button class="secondary" type="button" (click)="cerrar()">Volver al listado</button>
+        </div>
+      </form>
+    </section>
+  } @else {
+    <div class="feature-grid">
+      @for (e of demo.datos().encuestas; track e.id) {
+        <article class="feature">
+          <span class="pill">{{ e.preguntas.length }} preguntas</span>
+          <h2>{{ e.titulo }}</h2>
+          <p>{{ e.descripcion }}</p>
+          <p class="points">+{{ e.puntos }} puntos</p>
+          @if (demo.datos().completadas.includes(e.id)) {
+            <span class="pill">Completada</span>
+          } @else if (!e.activa) {
+            <span class="pill">Pausada</span>
+          } @else {
+            <button
+              class="action"
+              [id]="'survey-' + e.id"
+              [disabled]="demo.restantesHoy() === 0"
+              (click)="abrir(e)"
+            >
+              Responder encuesta
+            </button>
+          }
+        </article>
+      } @empty {
+        <p>Todavía no hay encuestas disponibles.</p>
+      }
+    </div>
+  }
+  <p class="demo-note">
+    Demostración local: máximo 3 encuestas al día por cuenta. Los puntos son fijos por encuesta y no
+    dependen de la valoración. El servidor deberá verificar estos límites.
+  </p>
+</main>

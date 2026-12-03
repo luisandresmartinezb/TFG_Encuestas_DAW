@@ -1,9 +1,96 @@
-import { Component } from '@angular/core';
-
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
+import { ProfileService } from '../../core/profile.service';
 @Component({
-  imports: [],
   selector: 'app-perfil',
-  styleUrl: './perfil.scss',
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './perfil.html',
+  styleUrl: './perfil.scss',
 })
-export class Perfil {}
+export class Perfil {
+  readonly auth = inject(AuthService);
+  readonly profiles = inject(ProfileService);
+  private readonly fb = inject(FormBuilder);
+  readonly form = this.fb.nonNullable.group({
+    nombre: [
+      this.profiles.perfil().nombre,
+      [Validators.required, Validators.maxLength(80), Validators.pattern(/\S/)],
+    ],
+    apellidos: [this.profiles.perfil().apellidos, Validators.maxLength(120)],
+    nick: [this.profiles.perfil().nick, Validators.maxLength(40)],
+    telefono: [
+      this.profiles.perfil().telefono,
+      [Validators.maxLength(20), Validators.pattern(/^[+\d\s()-]*$/)],
+    ],
+  });
+  readonly imagen = signal(this.profiles.perfil().foto);
+  readonly mensaje = signal('');
+  readonly error = signal('');
+  readonly leyendo = signal(false);
+  private lectura = 0;
+  guardar(): void {
+    this.error.set('');
+    this.mensaje.set('');
+    if (this.form.invalid || this.leyendo()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    try {
+      const values = this.form.getRawValue();
+      this.profiles.guardar({
+        ...values,
+        nombre: values.nombre.trim(),
+        correo: this.auth.usuario()?.email ?? '',
+        foto: this.imagen(),
+      });
+      this.mensaje.set('Cambios guardados en este navegador.');
+    } catch {
+      this.error.set(
+        'No se pudo guardar. El almacenamiento puede estar lleno o bloqueado. Prueba con una foto más pequeña.',
+      );
+    }
+  }
+  quitarFoto(): void {
+    this.lectura++;
+    this.leyendo.set(false);
+    this.imagen.set('');
+    this.mensaje.set('Guarda los cambios para confirmar.');
+  }
+  async foto(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const lectura = ++this.lectura;
+    this.leyendo.set(false);
+    this.error.set('');
+    this.mensaje.set('');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 1024 * 1024) {
+      this.error.set('Elige una imagen JPG, PNG o WebP de máximo 1 MB.');
+      return;
+    }
+    this.leyendo.set(true);
+    try {
+      const bitmap = await createImageBitmap(file);
+      bitmap.close();
+      const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () =>
+          typeof reader.result === 'string' ? resolve(reader.result) : reject();
+        reader.onerror = () => reject();
+        reader.readAsDataURL(file);
+      });
+      if (lectura === this.lectura) {
+        this.imagen.set(data);
+        this.mensaje.set('Foto preparada. Guarda los cambios para conservarla.');
+      }
+    } catch {
+      if (lectura === this.lectura)
+        this.error.set('No se ha podido leer la imagen. Selecciona otra fotografía.');
+    } finally {
+      if (lectura === this.lectura) this.leyendo.set(false);
+    }
+  }
+}

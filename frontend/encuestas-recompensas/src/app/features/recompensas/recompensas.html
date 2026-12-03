@@ -1,1 +1,65 @@
-<p>recompensas works!</p>
+<main class="workspace">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">TU ESFUERZO TIENE PREMIO</span>
+      <h1>Mis recompensas</h1>
+      <p>Elige tu próximo objetivo y consulta tus solicitudes.</p>
+    </div>
+    <div class="points-box">{{ demo.puntos() }} puntos</div>
+  </header>
+  <p role="status">{{ mensaje() }}</p>
+  <p role="alert" class="error">{{ demo.error() }}</p>
+  <section class="feature-grid" aria-label="Catálogo de recompensas">
+    @for (p of demo.datos().premios; track p.id) {
+      <article class="feature">
+        <span class="pill">{{ p.activo ? 'Disponible' : 'Pausada' }}</span>
+        <h2>{{ p.nombre }}</h2>
+        <p>{{ p.descripcion }}</p>
+        <p class="points">{{ p.puntos }} puntos</p>
+        @if (demo.datos().canjes.includes(p.id)) {
+          <span class="pill">Solicitada</span>
+        } @else {
+          @if (demo.puntos() < p.puntos) {
+            <p>Te faltan {{ p.puntos - demo.puntos() }} puntos.</p>
+          }
+          @if (pendiente() === p.id) {
+            <div class="confirm-box">
+              <p>¿Confirmas gastar {{ p.puntos }} puntos en esta recompensa?</p>
+              <button class="action" (click)="canjear()">Confirmar canje</button
+              ><button class="cancel" (click)="pendiente.set(null)">Cancelar</button>
+            </div>
+          } @else {
+            <button
+              class="action"
+              [disabled]="demo.puntos() < p.puntos || !p.activo"
+              (click)="solicitar(p.id)"
+            >
+              Solicitar cheque
+            </button>
+          }
+        }
+      </article>
+    } @empty {
+      <p>El catálogo todavía está vacío. Vuelve más tarde.</p>
+    }
+  </section>
+  <h2>Historial de cheques</h2>
+  <div class="data-card">
+    @for (c of demo.misCanjes(); track c.id) {
+      <div class="data-row">
+        <div>
+          <strong>{{ c.nombre }}</strong>
+          <p>{{ c.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ c.puntos }} puntos</p>
+          <small>Referencia: {{ c.id }}</small>
+        </div>
+        <span class="pill">{{ c.estado === 'pendiente' ? 'Pendiente' : 'Entregado' }}</span>
+      </div>
+    } @empty {
+      <p>Aún no has solicitado ningún cheque.</p>
+    }
+  </div>
+  <p class="demo-note">
+    Catálogo de demostración: los cheques son ficticios y no tienen valor monetario. Un canje por
+    recompensa y cuenta.
+  </p>
+</main>

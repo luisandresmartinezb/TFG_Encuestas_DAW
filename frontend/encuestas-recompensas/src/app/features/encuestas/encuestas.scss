@@ -1,0 +1,43 @@
+.rating {
+  border: 1px solid #cbd7e6;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 24px 0;
+}
+.rating legend {
+  font-weight: 650;
+  padding: 0 8px;
+}
+.star-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #a9b9ce;
+  cursor: pointer;
+}
+.chosen {
+  background: #fff4cc;
+  border-color: #896100;
+}
+.star-option span[aria-hidden] {
+  color: #825b00;
+  font-size: 1.5rem;
+}
+.save-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.secondary {
+  padding: 12px 18px;
+  background: white;
+  border: 1px solid #9baec5;
+  border-radius: 10px;
+  color: #153452;
+}
+.feature h2 {
+  font-size: 1.25rem;
+}
