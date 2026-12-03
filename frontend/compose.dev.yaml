@@ -1,0 +1,6 @@
+# Programado por Luis Andres.
+# Expone la API solo en Windows para que ng serve pueda usar el proxy local.
+services:
+  api:
+    ports:
+      - "127.0.0.1:3000:3000"

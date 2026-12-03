@@ -65,4 +65,36 @@ describe('Sesión y encuestas por API', () => {
     expect((await pending)?.puntos).toBe(500);
     expect(service.puntos()).toBe(500);
   });
+
+  it('conserva el saldo y muestra el motivo cuando la API rechaza un canje', async () => {
+    const correo = 'ana@example.com';
+    http.expectOne('/api/auth/me').flush({ email: correo, nombre: 'Ana', rol: 'USER' });
+    await auth.listo;
+    const service = TestBed.inject(WorkspaceService);
+    TestBed.tick();
+    http.expectOne('/api/me/profile').flush({ correo, nombre: 'Ana' });
+    http.expectOne('/api/workspace').flush({
+      encuestas: [],
+      premios: [],
+      usuarios: [],
+      respuestas: [],
+      cheques: [],
+      saldo: 500,
+      progreso: 0,
+      meta: 8,
+    });
+
+    const canje = service.canjear(8);
+    const request = http.expectOne({ method: 'POST', url: '/api/rewards/8/redemptions' });
+    request.flush({ error: { message: 'Saldo insuficiente.' } }, {
+      status: 409,
+      statusText: 'Conflict',
+    });
+
+    expect(await canje).toBeNull();
+    expect(service.puntos()).toBe(500);
+    expect(service.error()).toBe('Saldo insuficiente.');
+    expect(service.ocupado()).toBe(false);
+    http.expectNone('/api/workspace');
+  });
 });

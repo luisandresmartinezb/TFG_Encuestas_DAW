@@ -51,3 +51,21 @@ Si el tribunal necesita abrir la web desde otros equipos, pon un proxy HTTPS del
 5. Canjea el saldo por una recompensa y marca su entrega desde administración. Muestra el cambio en el historial y la persistencia en MongoDB.
 
 Los importes representan saldo interno de la demo. La entrega de un producto o descuento la confirma el administrador.
+
+## Ejecutar las pruebas
+
+En `frontend/encuestas-recompensas`, ejecuta `npm ci` y luego `npm test`. Angular ejecuta las pruebas con **Vitest**. Usa `npm run test:watch` para repetirlas al guardar un archivo y pulsa **Ctrl+C** para salir.
+
+Las pruebas del frontend simulan las respuestas de la API. Comprueban la sesión, las valoraciones, el saldo y los canjes. En `backend`, `npm test` comprueba las reglas de recompensas con el ejecutor de Node.js. Estas pruebas pueden ejecutarse sin arrancar Docker ni MongoDB.
+
+## Desarrollar en el PC con Angular CLI
+
+Con Docker Desktop abierto, configura el archivo `.env` de `frontend` como se indica arriba. Desde `frontend` ejecuta:
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml up -d --wait api
+cd encuestas-recompensas
+ng serve -o
+```
+
+Si no tienes `ng` como comando global, usa `npm start -- --open`. La web se abre en el puerto 4200 y Angular reenvía `/api` al puerto local 3000.

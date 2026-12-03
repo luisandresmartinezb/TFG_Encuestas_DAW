@@ -96,24 +96,29 @@
                 </td>
                 <td>{{ u.activo ? 'Activo' : 'Suspendido' }}</td>
                 <td>
-                  <button
-                    class="action"
-                    [disabled]="u.correo === auth.usuario()?.email"
-                    (click)="workspace.cambiarUsuario(u.correo)"
-                    [attr.aria-label]="(u.activo ? 'Suspender a ' : 'Activar a ') + u.nombre"
-                  >
-                    {{ u.activo ? 'Suspender' : 'Activar' }}
-                  </button>
-                  <button
-                    class="action"
-                    type="button"
-                    [disabled]="u.correo === auth.usuario()?.email || workspace.ocupado()"
-                    (click)="workspace.cambiarRol(u.correo, u.rol === 'ADMIN' ? 'USER' : 'ADMIN')"
-                  >
-                    {{
-                      u.rol === 'ADMIN' ? 'Quitar rol de administrador' : 'Dar rol de administrador'
-                    }}
-                  </button>
+                  @if (u.correo === auth.usuario()?.email) {
+                    <span>Tu cuenta. Otro administrador puede cambiar su estado o rol.</span>
+                  } @else {
+                    <button
+                      class="action"
+                      type="button"
+                      [disabled]="workspace.ocupado()"
+                      (click)="workspace.cambiarUsuario(u.correo)"
+                      [attr.aria-label]="(u.activo ? 'Suspender a ' : 'Activar a ') + u.nombre"
+                    >
+                      {{ u.activo ? 'Suspender' : 'Activar' }}
+                    </button>
+                    <button
+                      class="action"
+                      type="button"
+                      [disabled]="workspace.ocupado()"
+                      (click)="workspace.cambiarRol(u.correo, u.rol === 'ADMIN' ? 'USER' : 'ADMIN')"
+                    >
+                      {{
+                        u.rol === 'ADMIN' ? 'Quitar rol de administrador' : 'Dar rol de administrador'
+                      }}
+                    </button>
+                  }
                 </td>
               </tr>
             }
