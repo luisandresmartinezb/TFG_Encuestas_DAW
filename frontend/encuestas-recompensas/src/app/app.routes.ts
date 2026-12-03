@@ -17,6 +17,19 @@ export const routes: Routes = [
   },
 
   {
+    path: 'ejemplo/encuestas',
+    title: 'Ejemplo de encuesta | Encuestados',
+    loadComponent: () => import('./features/home/public-preview').then((m) => m.PublicPreview),
+  },
+
+  {
+    path: 'ejemplo/recompensas',
+    title: 'Ejemplo de canje | Encuestados',
+    data: { recompensas: true },
+    loadComponent: () => import('./features/home/public-preview').then((m) => m.PublicPreview),
+  },
+
+  {
     path: 'login',
     title: 'Iniciar sesión | Encuestados',
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),

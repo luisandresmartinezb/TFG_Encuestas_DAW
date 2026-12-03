@@ -6,13 +6,15 @@
       <h1>Mis recompensas</h1>
       <p>Elige tu próximo objetivo y consulta tus solicitudes.</p>
     </div>
-    <div class="points-box">Saldo {{ workspace.euros(workspace.puntos()) }}</div>
   </header>
+  <app-reward-balance [saldo]="workspace.puntos()" [canjeado]="canjeado()" />
   <p role="status">{{ mensaje() }}</p>
   <p role="alert" class="error">{{ workspace.error() }}</p>
-  <section class="feature-grid" aria-label="Catálogo de recompensas">
+  <h2>Catálogo de recompensas</h2>
+  <section class="feature-grid reward-catalog" aria-label="Catálogo de recompensas">
     @for (p of workspace.datos().premios; track p.id) {
       <article class="feature">
+        <span class="icon-tile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#gift" /></svg></span>
         <span class="pill">{{ p.activo ? 'Disponible' : 'Pausada' }}</span>
         <h2>{{ p.nombre }}</h2>
         <p>{{ p.descripcion }}</p>

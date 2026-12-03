@@ -1,0 +1,63 @@
+<main class="workspace">
+  <header class="section-head">
+    <div>
+      <h1>{{ recompensas ? 'Ejemplo de canje' : 'Ejemplo de encuesta' }}</h1>
+      <p>{{ recompensas ? 'Prueba el canje con saldo ficticio.' : 'Prueba el formulario. Tus respuestas no se guardan.' }}</p>
+    </div>
+    <a class="secondary" routerLink="/">Volver al inicio</a>
+  </header>
+
+  @if (recompensas) {
+    <app-reward-balance titulo="Saldo de ejemplo" [saldo]="saldo()" [canjeado]="canjeado()" />
+    <h2>Catálogo de ejemplo</h2>
+    <section class="feature-grid reward-catalog" aria-label="Catálogo de ejemplo">
+      @for (premio of premios; track premio.nombre) {
+        <article class="feature">
+          <span class="icon-tile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#gift" /></svg></span>
+          <h3>{{ premio.nombre }}</h3>
+          <p>{{ premio.descripcion }}</p>
+          <p class="points">{{ premio.precio }}</p>
+          @if (canjes().includes(premio.nombre)) {
+            <p class="pill" role="status">Canje de ejemplo completado</p>
+          } @else if (pendiente() === premio.nombre) {
+            <div class="confirm-box">
+              <p>¿Confirmas el canje por {{ premio.precio }} de saldo ficticio?</p>
+              <button type="button" class="action" (click)="confirmarCanje(premio.nombre, premio.puntos)">Confirmar canje</button>
+              <button type="button" class="cancel" (click)="pendiente.set(null)">Cancelar</button>
+            </div>
+          } @else if (saldo() < premio.puntos) {
+            <p>Saldo insuficiente</p>
+          } @else {
+            <button type="button" class="action" (click)="pendiente.set(premio.nombre)">Solicitar canje</button>
+          }
+        </article>
+      }
+    </section>
+  } @else {
+    <section class="profile-card" aria-labelledby="preview-survey-title">
+      <h2 id="preview-survey-title">Valoración de un menú de hamburguesa</h2>
+      <p>Valora cada pregunta de 0 (muy insatisfecho) a 5 (muy satisfecho).</p>
+      <form (submit)="enviarEjemplo($event)" (input)="encuestaEnviada.set(false)">
+        @for (pregunta of preguntas; track pregunta; let i = $index) {
+          <fieldset class="rating">
+            <legend>{{ pregunta }}</legend>
+            @for (valor of [0, 1, 2, 3, 4, 5]; track valor) {
+              <label class="star-option">
+                <input type="radio" [name]="'pregunta-' + i" [value]="valor" required />
+                <span aria-hidden="true">★</span>{{ valor }}<span class="sr-only"> de 5 estrellas</span>
+              </label>
+            }
+          </fieldset>
+        }
+        <label class="survey-comment">
+          Comentario sobre el producto
+          <textarea rows="4" maxlength="1000" placeholder="Indica qué destacarías o mejorarías"></textarea>
+        </label>
+        <button type="submit" class="action">Enviar respuesta de ejemplo</button>
+        @if (encuestaEnviada()) {
+          <p role="status">Ejemplo completado.</p>
+        }
+      </form>
+    </section>
+  }
+</main>

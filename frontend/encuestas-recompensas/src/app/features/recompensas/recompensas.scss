@@ -3,6 +3,18 @@
 .feature h2 {
   font-size: 1.3rem;
 }
+.reward-catalog .feature {
+  border-top: 4px solid #408d8b;
+}
+.reward-catalog .feature:nth-child(3n + 2) {
+  border-top-color: #b77842;
+}
+.reward-catalog .feature:nth-child(3n) {
+  border-top-color: #657fbb;
+}
+.reward-catalog .icon-tile {
+  margin-right: 8px;
+}
 .confirm-box {
   border-top: 1px solid #cbd7e6;
   padding-top: 12px;
