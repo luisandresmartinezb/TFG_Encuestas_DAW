@@ -6,10 +6,11 @@ import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { WorkspaceService } from '../../core/workspace.service';
 import { AuthService } from '../../core/auth.service';
+import { SurveyBrand } from '../shared/survey-brand';
 type Tab = 'resumen' | 'usuarios' | 'encuestas' | 'recompensas' | 'estadisticas';
 @Component({
   selector: 'app-admin',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, SurveyBrand],
   templateUrl: './admin.html',
   styleUrl: './admin.scss',
 })
@@ -37,6 +38,7 @@ export class Admin {
   tab: Tab = 'resumen';
   readonly encuesta = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/\S/)]],
+    marca: ['', Validators.maxLength(80)],
     descripcion: ['', Validators.maxLength(500)],
     preguntas: ['', [Validators.required, Validators.maxLength(2500), Validators.pattern(/\S/)]],
   });
@@ -64,7 +66,7 @@ export class Admin {
       return;
     }
     const v = this.encuesta.getRawValue();
-    if (await this.workspace.agregarEncuesta(v.titulo, v.preguntas.split(/\r?\n/), v.descripcion)) {
+    if (await this.workspace.agregarEncuesta(v.titulo, v.preguntas.split(/\r?\n/), v.descripcion, v.marca)) {
       this.encuesta.reset();
       this.mensaje.set('Encuesta creada. Ya aparece en el panel de usuario.');
     }

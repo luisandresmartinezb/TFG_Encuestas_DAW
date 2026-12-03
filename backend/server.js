@@ -242,13 +242,14 @@ async function nextId(key) {
   return counter.value;
 }
 app.post('/api/admin/surveys', async (req, res) => {
-  const { titulo, descripcion, preguntas } = req.body;
+  const { titulo, descripcion, preguntas, marca = '' } = req.body;
   if (!Array.isArray(preguntas) || preguntas.length < 1 || preguntas.length > 10) {
     throw failure(400, 'Introduce entre 1 y 10 preguntas.');
   }
   const survey = {
     id: await nextId('surveys'), titulo: text(titulo, 120, 1),
-    descripcion: text(descripcion, 500), preguntas: preguntas.map((p) => text(p, 250, 1)), activa: true,
+    descripcion: text(descripcion, 500), marca: text(marca, 80),
+    preguntas: preguntas.map((p) => text(p, 250, 1)), activa: true,
   };
   await surveys.insertOne({ ...survey });
   res.status(201).json(survey);

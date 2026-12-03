@@ -3,9 +3,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormArray, FormControl, Validators } from '@angular/forms';
 import { WorkspaceService, EncuestaDto } from '../../core/workspace.service';
+import { SurveyBrand } from '../shared/survey-brand';
 @Component({
   selector: 'app-encuestas',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, SurveyBrand],
   templateUrl: './encuestas.html',
   styleUrl: './encuestas.scss',
 })
@@ -16,8 +17,8 @@ export class Encuestas {
   readonly busqueda = signal('');
   readonly encuestasFiltradas = computed(() => {
     const texto = this.busqueda().trim().toLocaleLowerCase('es');
-    return this.workspace.datos().encuestas.filter(({ titulo, descripcion }) =>
-      (titulo + ' ' + descripcion).toLocaleLowerCase('es').includes(texto),
+    return this.workspace.datos().encuestas.filter(({ titulo, descripcion, marca }) =>
+      [titulo, descripcion, marca].join(' ').toLocaleLowerCase('es').includes(texto),
     );
   });
   readonly estrellas = new FormControl(-1, {

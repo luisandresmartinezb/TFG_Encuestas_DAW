@@ -68,68 +68,65 @@
     }
     <!-- Cada pestaña muestra únicamente las herramientas de un apartado. -->
     @if (tab === 'usuarios') {
-      <h1>Gestión de usuarios</h1>
-      <p>Activa o suspende cuentas y asigna permisos de administración.</p>
-      <div class="data-card">
-        <table>
-          <caption class="sr-only">
-            Cuentas registradas
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Nombre</th>
-              <th scope="col">Correo</th>
-              <th scope="col">Rol</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acción</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (u of workspace.datos().usuarios; track u.correo) {
-              <tr>
-                <td>{{ u.nombre }}</td>
-                <td>{{ u.correo }}</td>
-                <td>
-                  <span class="pill">{{ u.rol === 'ADMIN' ? 'Administrador' : 'Usuario' }}</span>
-                </td>
-                <td>{{ u.activo ? 'Activo' : 'Suspendido' }}</td>
-                <td>
-                  @if (u.correo === auth.usuario()?.email) {
-                    <span>Tu cuenta. Otro administrador puede cambiar su estado o rol.</span>
-                  } @else {
-                    <button
-                      class="action"
-                      type="button"
-                      [disabled]="workspace.ocupado()"
-                      (click)="workspace.cambiarUsuario(u.correo)"
-                      [attr.aria-label]="(u.activo ? 'Suspender a ' : 'Activar a ') + u.nombre"
-                    >
-                      {{ u.activo ? 'Suspender' : 'Activar' }}
-                    </button>
-                    <button
-                      class="action"
-                      type="button"
-                      [disabled]="workspace.ocupado()"
-                      (click)="workspace.cambiarRol(u.correo, u.rol === 'ADMIN' ? 'USER' : 'ADMIN')"
-                    >
-                      {{
-                        u.rol === 'ADMIN' ? 'Quitar rol de administrador' : 'Dar rol de administrador'
-                      }}
-                    </button>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+      <header class="section-head users-heading">
+        <div>
+          <h1>Gestión de usuarios</h1>
+          <p>Consulta las cuentas registradas y administra su acceso.</p>
+        </div>
+        @let total = workspace.datos().usuarios.length;
+        <span class="pill">{{ total }} {{ total === 1 ? 'cuenta registrada' : 'cuentas registradas' }}</span>
+      </header>
+      <ul class="users-list" aria-label="Cuentas registradas">
+        @for (u of workspace.datos().usuarios; track u.correo) {
+          <li class="user-card data-card">
+            <div class="user-identity">
+              <span class="icon-tile" aria-hidden="true">{{ u.nombre.slice(0, 1).toUpperCase() }}</span>
+              <div>
+                <h2>{{ u.nombre }}</h2>
+                <p>{{ u.correo }}</p>
+              </div>
+            </div>
+            <div class="user-badges">
+              <span class="user-badge">{{ u.rol === 'ADMIN' ? 'Administrador' : 'Usuario' }}</span>
+              <span class="user-badge user-status" [class.suspended]="!u.activo">
+                {{ u.activo ? 'Activo' : 'Suspendido' }}
+              </span>
+            </div>
+            <div class="user-actions">
+              @if (u.correo === auth.usuario()?.email) {
+                <p><strong>Tu cuenta</strong><br />Otro administrador puede cambiar su estado o rol.</p>
+              } @else {
+                <button
+                  type="button"
+                  [disabled]="workspace.ocupado()"
+                  (click)="workspace.cambiarUsuario(u.correo)"
+                  [attr.aria-label]="(u.activo ? 'Suspender a ' : 'Activar a ') + u.nombre"
+                >
+                  {{ u.activo ? 'Suspender' : 'Activar' }}
+                </button>
+                <button
+                  type="button"
+                  [disabled]="workspace.ocupado()"
+                  (click)="workspace.cambiarRol(u.correo, u.rol === 'ADMIN' ? 'USER' : 'ADMIN')"
+                  [attr.aria-label]="(u.rol === 'ADMIN' ? 'Quitar el rol de administrador a ' : 'Dar el rol de administrador a ') + u.nombre"
+                >
+                  {{ u.rol === 'ADMIN' ? 'Quitar rol de administrador' : 'Dar rol de administrador' }}
+                </button>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="data-card">Todavía no hay cuentas para mostrar.</li>
+        }
+      </ul>
     }
     @if (tab === 'encuestas') {
       <h1>Gestión de encuestas</h1>
       <form class="editor-card" [formGroup]="encuesta" (ngSubmit)="crearEncuesta()">
         <h2>Nueva encuesta</h2>
         <div class="form-grid">
-          <label>Título *<input formControlName="titulo" maxlength="120" placeholder="Ej. Hamburguesas de Burger King" required /></label>
+          <label>Título *<input formControlName="titulo" maxlength="120" placeholder="Ej. Valoración del menú" required /></label>
+          <label>Marca <input formControlName="marca" maxlength="80" placeholder="Ej. Burger King" /></label>
           <label class="full-width"
             >Descripción<textarea formControlName="descripcion" rows="2" maxlength="500"></textarea>
           </label>
@@ -160,6 +157,7 @@
           <div class="data-row">
             <div>
               <strong>{{ e.titulo }}</strong>
+              <app-survey-brand [marca]="e.marca" />
               @if (e.descripcion) {
                 <p>{{ e.descripcion }}</p>
               }

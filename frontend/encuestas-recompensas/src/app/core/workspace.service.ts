@@ -8,6 +8,7 @@ import { ApiService, apiError } from './api.service';
 export interface EncuestaDto {
   id: number;
   titulo: string;
+  marca?: string;
   descripcion: string;
   activa: boolean;
   preguntas: string[];
@@ -85,9 +86,15 @@ export class WorkspaceService {
   readonly ocupado = signal(false);
   readonly datos = computed(() => {
     const d = this.estado();
+    const perfil = this.profiles.perfil();
     return {
       ...d,
-      perfil: this.profiles.perfil(),
+      perfil,
+      usuarios: d.usuarios.map((usuario) =>
+        this.profiles.cargado() && usuario.correo === perfil.correo
+          ? { ...usuario, nombre: perfil.nombre }
+          : usuario,
+      ),
       completadas: this.misRespuestas().map((r) => r.encuestaId),
       canjes: this.misCanjes().map((c) => c.premioId),
     };
@@ -150,12 +157,13 @@ export class WorkspaceService {
   canjear(id: number) {
     return this.guardar(() => this.api.post<CanjeDto>('/rewards/' + id + '/redemptions', {}));
   }
-  agregarEncuesta(titulo: string, preguntas: string[], descripcion: string) {
+  agregarEncuesta(titulo: string, preguntas: string[], descripcion: string, marca = '') {
     return this.guardar(() =>
       this.api.post('/admin/surveys', {
         titulo,
         preguntas: preguntas.map((p) => p.trim()).filter(Boolean),
         descripcion,
+        marca: marca.trim(),
       }),
     );
   }
