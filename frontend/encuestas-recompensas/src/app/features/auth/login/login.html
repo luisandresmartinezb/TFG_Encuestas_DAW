@@ -5,6 +5,20 @@
   <section class="panel auth-card">
     <h1>Iniciar sesión</h1>
     <p class="muted">Accede a tu espacio personal.</p>
+    @if (cuentasDemo().length) {
+      <section class="demo-accounts" aria-label="Cuentas de demostración">
+        <h2>Cuentas de demostración</h2>
+        @for (cuenta of cuentasDemo(); track cuenta.email) {
+          <p>
+            <button type="button" (click)="rellenarDemo(cuenta)" [disabled]="ocupado">
+              Usar {{ cuenta.nombre }}
+            </button>
+            <br />Correo: <code>{{ cuenta.email }}</code>
+            <br />Contraseña: <code>{{ cuenta.password }}</code>
+          </p>
+        }
+      </section>
+    }
     <form [formGroup]="form" (ngSubmit)="iniciarSesion()">
       <label class="form-field"
         >Correo electrónico

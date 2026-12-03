@@ -50,6 +50,10 @@
               "outputHashing": "all"
             },
             "development": {
+              "assets": [
+                { "glob": "**/*", "input": "public" },
+                { "glob": "credenciales.json", "input": ".demo-local", "output": "/demo-local/" }
+              ],
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true

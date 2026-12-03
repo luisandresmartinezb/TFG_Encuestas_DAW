@@ -1,1 +1,25 @@
 /* Programado por Luis Andres. Controla el aspecto y la distribución de los elementos de esta pantalla. */
+.demo-accounts {
+  margin-block: 24px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.demo-accounts h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.demo-accounts p {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.demo-accounts button {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--accent);
+  background: white;
+  font-weight: 650;
+}
