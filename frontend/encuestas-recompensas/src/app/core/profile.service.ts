@@ -2,7 +2,7 @@
 // Carga y guarda el perfil de la cuenta activa mediante la API.
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { AuthService } from './auth.service';
-import { ApiService } from './api.service';
+import { ApiService, apiError } from './api.service';
 import type { PerfilDto } from './workspace.service';
 
 @Injectable({ providedIn: 'root' })
@@ -10,6 +10,12 @@ export class ProfileService {
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   private readonly data = signal<PerfilDto | null>(null);
+  readonly errorCarga = signal('');
+  private readonly reintentos = signal(0);
+  readonly cargado = computed(() => {
+    const profile = this.data();
+    return profile !== null && profile.correo === this.auth.usuario()?.email;
+  });
   readonly perfil = computed<PerfilDto>(() => {
     const u = this.auth.usuario();
     const profile = this.data();
@@ -28,7 +34,9 @@ export class ProfileService {
   constructor() {
     effect((cleanup) => {
       const session = this.auth.usuario();
+      this.reintentos();
       this.data.set(null);
+      this.errorCarga.set('');
       if (!session) return;
       let current = true;
       cleanup(() => {
@@ -38,11 +46,19 @@ export class ProfileService {
         (profile) => {
           if (current) this.data.set(profile);
         },
-        () => undefined,
+        (error) => {
+          if (current) this.errorCarga.set(apiError(error));
+        },
       );
     });
   }
-  async guardar(perfil: PerfilDto): Promise<void> {
-    this.data.set(await this.api.patch<PerfilDto>('/me/profile', perfil));
+  recargar(): void {
+    this.reintentos.update((valor) => valor + 1);
+  }
+  async guardar(perfil: PerfilDto): Promise<PerfilDto> {
+    const session = this.auth.usuario();
+    const guardado = await this.api.patch<PerfilDto>('/me/profile', perfil);
+    if (session === this.auth.usuario()) this.data.set(guardado);
+    return guardado;
   }
 }

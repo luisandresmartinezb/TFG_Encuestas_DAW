@@ -11,95 +11,104 @@
       >← Volver a mi panel</a
     >
   </header>
-  <form class="profile-card" [formGroup]="form" (ngSubmit)="guardar()">
-    <section class="profile-intro" aria-labelledby="photo-title">
-      @if (imagen()) {
-        <img
-          [src]="imagen()"
-          alt="Vista previa de tu foto"
-          class="avatar"
-          width="112"
-          height="112"
-        />
-      } @else {
-        <div class="avatar placeholder" aria-label="Sin fotografía">
-          {{ form.controls.nombre.value.slice(0, 1).toUpperCase() || '?' }}
+  @if (profiles.errorCarga(); as errorCarga) {
+    <p role="alert" class="error">{{ errorCarga }}</p>
+    <button class="secondary" type="button" (click)="profiles.recargar()">Volver a cargar el perfil</button>
+  } @else if (!profiles.cargado()) {
+    <p role="status">Cargando el perfil…</p>
+  } @else {
+    <form class="profile-card" [formGroup]="form" (ngSubmit)="guardar()">
+      <fieldset class="profile-fields" [disabled]="guardando()">
+        <section class="profile-intro" aria-labelledby="photo-title">
+          @if (imagen()) {
+            <img
+              [src]="imagen()"
+              alt="Vista previa de tu foto"
+              class="avatar"
+              width="112"
+              height="112"
+            />
+          } @else {
+            <div class="avatar placeholder" aria-label="Sin fotografía">
+              {{ form.controls.nombre.value.slice(0, 1).toUpperCase() || '?' }}
+            </div>
+          }
+          <div>
+            <span class="pill">{{
+              auth.usuario()?.rol === 'ADMIN' ? 'Administrador' : 'Usuario'
+            }}</span>
+            <h2 id="photo-title">Tu fotografía</h2>
+            <label for="profile-photo">Seleccionar foto</label>
+            <p id="photo-help">JPG, PNG o WebP de hasta 15 MB. Pulsa «Guardar cambios» para subirla.</p>
+            <input
+              id="profile-photo"
+              class="photo-input"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              [disabled]="guardando()"
+              aria-describedby="photo-help"
+              (change)="foto($event)"
+            />
+            <button
+              class="secondary"
+              type="button"
+              [disabled]="guardando() || (!imagen() && !leyendo())"
+              (click)="quitarFoto()"
+            >
+              Quitar foto
+            </button>
+          </div>
+        </section>
+        <h2>Información personal</h2>
+        <p>El correo identifica tu cuenta y no se modifica desde este formulario.</p>
+        <div class="form-grid">
+          <label
+            >Nombre *<input
+              formControlName="nombre"
+              autocomplete="given-name"
+              maxlength="80"
+              [attr.aria-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid"
+              aria-describedby="name-error"
+          /></label>
+          <label
+            >Apellidos<input formControlName="apellidos" autocomplete="family-name" maxlength="120"
+          /></label>
+          <label>Nick<input formControlName="nick" autocomplete="nickname" maxlength="40" /></label>
+          <label
+            >Teléfono<input
+              formControlName="telefono"
+              type="tel"
+              autocomplete="tel"
+              maxlength="20"
+              [attr.aria-invalid]="form.controls.telefono.touched && form.controls.telefono.invalid"
+              aria-describedby="phone-error"
+          /></label>
+          <label
+            >Correo electrónico<input
+              [value]="auth.usuario()?.email"
+              type="email"
+              readonly
+              autocomplete="email"
+          /></label>
         </div>
-      }
-      <div>
-        <span class="pill">{{
-          auth.usuario()?.rol === 'ADMIN' ? 'Administrador' : 'Usuario'
-        }}</span>
-        <h2 id="photo-title">Tu fotografía</h2>
-        <label for="profile-photo">Seleccionar foto</label>
-        <p id="photo-help">JPG, PNG o WebP de hasta 15 MB. Pulsa «Guardar cambios» para subirla.</p>
-        <input
-          id="profile-photo"
-          class="photo-input"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          [disabled]="guardando()"
-          aria-describedby="photo-help"
-          (change)="foto($event)"
-        />
-        <button
-          class="secondary"
-          type="button"
-          [disabled]="guardando() || (!imagen() && !leyendo())"
-          (click)="quitarFoto()"
-        >
-          Quitar foto
-        </button>
-      </div>
-    </section>
-    <h2>Información personal</h2>
-    <p>El correo identifica tu cuenta y no se modifica desde este formulario.</p>
-    <div class="form-grid">
-      <label
-        >Nombre *<input
-          formControlName="nombre"
-          autocomplete="given-name"
-          maxlength="80"
-          [attr.aria-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid"
-          aria-describedby="name-error"
-      /></label>
-      <label
-        >Apellidos<input formControlName="apellidos" autocomplete="family-name" maxlength="120"
-      /></label>
-      <label>Nick<input formControlName="nick" autocomplete="nickname" maxlength="40" /></label>
-      <label
-        >Teléfono<input
-          formControlName="telefono"
-          type="tel"
-          autocomplete="tel"
-          maxlength="20"
-          [attr.aria-invalid]="form.controls.telefono.touched && form.controls.telefono.invalid"
-          aria-describedby="phone-error"
-      /></label>
-      <label
-        >Correo electrónico<input
-          [value]="auth.usuario()?.email"
-          type="email"
-          readonly
-          autocomplete="email"
-      /></label>
-    </div>
-    <p id="name-error" class="error">
-      @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
-        Introduce un nombre válido de hasta 80 caracteres.
-      }
-    </p>
-    <p id="phone-error" class="error">
-      @if (form.controls.telefono.touched && form.controls.telefono.invalid) {
-        Introduce un teléfono válido.
-      }
-    </p>
-    <div class="save-bar">
-      <button class="action" type="submit" [disabled]="leyendo() || guardando()">
-        {{ leyendo() ? 'Procesando foto…' : guardando() ? 'Guardando…' : 'Guardar cambios' }}</button
-      ><span>Los campos con * son obligatorios.</span>
-    </div>
-    <p role="status" aria-live="polite">{{ mensaje() }}</p>
-    <p role="alert" class="error">{{ error() }}</p>
-  </form>
+        <p id="name-error" class="error">
+          @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+            Introduce un nombre válido de hasta 80 caracteres.
+          }
+        </p>
+        <p id="phone-error" class="error">
+          @if (form.controls.telefono.touched && form.controls.telefono.invalid) {
+            Introduce un teléfono válido.
+          }
+        </p>
+        <div class="save-bar">
+          <button class="action" type="submit" [disabled]="leyendo() || guardando()">
+            {{ leyendo() ? 'Procesando foto…' : guardando() ? 'Guardando…' : 'Guardar cambios' }}</button
+          ><span>Los campos con * son obligatorios.</span>
+        </div>
+      </fieldset>
+      <p role="status" aria-live="polite">{{ mensaje() }}</p>
+      <p role="alert" class="error">{{ error() }}</p>
+    </form>
+  }
 </main>

@@ -47,22 +47,25 @@ export class Perfil {
     });
   }
   async guardar(): Promise<void> {
-    if (this.guardando()) return;
+    if (this.guardando() || !this.profiles.cargado() || this.leyendo()) return;
     this.error.set('');
     this.mensaje.set('');
-    if (this.form.invalid || this.leyendo()) {
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.error.set('Revisa los campos marcados antes de guardar.');
       return;
     }
     this.guardando.set(true);
     try {
       const values = this.form.getRawValue();
-      await this.profiles.guardar({
+      const guardado = await this.profiles.guardar({
         ...values,
         nombre: values.nombre.trim(),
         correo: this.auth.usuario()?.email ?? '',
         foto: this.imagen(),
       });
+      this.form.reset(guardado);
+      this.imagen.set(guardado.foto);
       this.fotoEditada.set(false);
       this.mensaje.set('Cambios guardados.');
     } catch (error) {
@@ -88,7 +91,9 @@ export class Perfil {
     this.leyendo.set(false);
     this.error.set('');
     this.mensaje.set('');
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024) {
+    const tipoCompatible = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+    const extensionCompatible = !file.type && /\.(jpe?g|png|webp)$/i.test(file.name);
+    if ((!tipoCompatible && !extensionCompatible) || file.size > 15 * 1024 * 1024) {
       this.error.set('Elige una imagen JPG, PNG o WebP de máximo 15 MB.');
       return;
     }
