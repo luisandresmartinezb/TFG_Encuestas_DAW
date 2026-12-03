@@ -13,6 +13,7 @@ export class Recompensas {
   readonly workspace = inject(WorkspaceService);
   readonly mensaje = signal('');
   readonly pendiente = signal<number | null>(null);
+  // Guardamos cuál es el premio elegido para pedir confirmación antes de descontar el saldo.
   solicitar(id: number): void {
     this.pendiente.set(id);
     this.mensaje.set('');

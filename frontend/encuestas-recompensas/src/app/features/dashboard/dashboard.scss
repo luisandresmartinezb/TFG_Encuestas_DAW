@@ -20,6 +20,7 @@
   height: 0.8rem;
   accent-color: #176f96;
 }
+/* En pantallas estrechas, el botón de encuestas queda debajo de la barra de progreso. */
 @media (max-width: 550px) {
   .daily-banner {
     align-items: flex-start;

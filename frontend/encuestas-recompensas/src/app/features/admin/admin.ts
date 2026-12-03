@@ -44,6 +44,7 @@ export class Admin {
     this.mensaje.set('');
     this.workspace.error.set('');
   }
+  // El formulario pide una pregunta por línea. Separamos las líneas antes de enviarlas al servidor.
   async crearEncuesta(): Promise<void> {
     if (this.encuesta.invalid) {
       this.encuesta.markAllAsTouched();

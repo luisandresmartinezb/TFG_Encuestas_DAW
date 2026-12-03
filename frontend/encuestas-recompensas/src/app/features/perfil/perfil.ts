@@ -69,6 +69,7 @@ export class Perfil {
     this.imagen.set('');
     this.mensaje.set('Guarda los cambios para confirmar.');
   }
+  // Comprobamos el tipo y el tamaño de la imagen antes de mostrar una vista previa.
   async foto(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];

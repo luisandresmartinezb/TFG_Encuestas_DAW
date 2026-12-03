@@ -21,6 +21,7 @@ export class Login {
     password: ['', [Validators.required]],
   });
   ocupado = false;
+  // Si faltan datos, marcamos los campos. Mientras esperamos a la API, evitamos que se envíe el formulario dos veces.
   async iniciarSesion(): Promise<void> {
     if (this.ocupado) return;
     this.error = '';

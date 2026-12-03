@@ -120,6 +120,7 @@ export class WorkspaceService {
     const state = await this.api.get<Estado>('/workspace');
     if (revision === this.revision) this.estado.set(state);
   }
+  // Bloqueamos pulsaciones repetidas. Al terminar el cambio, pedimos a la API los datos actualizados.
   private async guardar<T>(operation: () => Promise<T>): Promise<T | null> {
     if (this.ocupado()) return null;
     this.ocupado.set(true);
@@ -200,6 +201,7 @@ export class WorkspaceService {
       ? (responses.reduce((sum, r) => sum + r.estrellas, 0) / responses.length).toFixed(1)
       : '—';
   }
+  // La API trabaja con céntimos enteros. Aquí convertimos la cantidad a euros para mostrarla.
   euros(cents: number): string {
     return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(
       cents / 100,

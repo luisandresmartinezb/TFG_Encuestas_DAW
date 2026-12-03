@@ -14,6 +14,7 @@ export function apiError(error: unknown): string {
 export class ApiService {
   private readonly http = inject(HttpClient);
 
+  // GET consulta datos, POST envía una acción nueva y PATCH cambia datos existentes.
   get<T>(path: string): Promise<T> {
     return firstValueFrom(this.http.get<T>('/api' + path));
   }

@@ -24,6 +24,7 @@ export class ProfileService {
           foto: '',
         };
   });
+  // Volvemos a cargar el perfil cuando cambia la cuenta. Una respuesta anterior se descarta si la sesión ya cambió.
   constructor() {
     effect((cleanup) => {
       const session = this.auth.usuario();

@@ -31,6 +31,7 @@
   padding: 12px;
   font-weight: 650;
 }
+/* Cuando la pantalla es estrecha, el menú y el contenido pasan a colocarse uno debajo del otro. */
 @media (max-width: 850px) {
   .sidebar nav {
     flex-direction: row;

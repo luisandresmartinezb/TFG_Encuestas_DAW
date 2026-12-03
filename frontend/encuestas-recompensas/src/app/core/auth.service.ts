@@ -30,6 +30,7 @@ export class AuthService {
     await this.listo;
     await this.iniciar('/auth/register', { nombre, email, password });
   }
+  // Tras recibir la sesión, enviamos a cada persona al panel que corresponde a su rol.
   private async iniciar(path: string, body: object): Promise<void> {
     const session = await this.api.post<Sesion>(path, body);
     this.estado.set(session);

@@ -22,6 +22,7 @@ export class Encuestas {
     validators: [Validators.maxLength(1000)],
   });
   readonly respuestas = new FormArray<FormControl<number>>([]);
+  // Creamos un campo por cada pregunta. El valor inicial es -1 porque elegir cero estrellas también es una respuesta válida.
   abrir(e: EncuestaDto): void {
     this.mensaje.set('');
     this.workspace.error.set('');
@@ -43,6 +44,7 @@ export class Encuestas {
     this.seleccionada.set(null);
     setTimeout(() => document.getElementById('survey-' + id)?.focus());
   }
+  // Solo cerramos el formulario cuando el servidor confirma que se guardó la respuesta.
   async enviar(): Promise<void> {
     if (this.respuestas.invalid || this.estrellas.invalid || this.comentario.invalid) {
       this.respuestas.markAllAsTouched();

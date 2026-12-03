@@ -122,6 +122,7 @@ app.get('/api/health', async (req, res) => {
   await db.command({ ping: 1 });
   res.json({ ok: true });
 });
+// El registro público siempre crea una cuenta de usuario. Los roles se cambian desde administración.
 app.post('/api/auth/register', async (req, res) => {
   const { email, nombre, password } = req.body;
   if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
@@ -148,6 +149,7 @@ app.post('/api/auth/logout', async (req, res) => {
 app.use('/api', signedIn);
 app.get('/api/auth/me', (req, res) => res.json(sessionDto(req.user)));
 app.get('/api/me/profile', (req, res) => res.json(profileDto(req.user)));
+// La sesión determina qué perfil se modifica, aunque el formulario incluya un correo.
 app.patch('/api/me/profile', async (req, res) => {
   const { nombre, apellidos, nick, telefono, foto } = req.body;
   if (typeof foto !== 'string' || foto.length > 1_398_150 ||
@@ -284,6 +286,7 @@ app.patch('/api/admin/users/:email', async (req, res) => {
   if (!account.activo) await sessions.deleteMany({ user: account._id });
   res.json({ nombre: account.nombre, correo: email, rol: account.rol, activo: account.activo });
 });
+// La entrega cambia el estado del canje. El saldo ya se descontó al solicitarlo.
 app.patch('/api/admin/redemptions/:id', async (req, res) => {
   const result = await users.findOneAndUpdate(
     { 'cheques.id': req.params.id },

@@ -11,6 +11,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth.service';
 import { apiError } from '../../../core/api.service';
+// Esta comprobación compara los dos campos de contraseña antes de enviar el registro.
 function coincidencia(control: AbstractControl): ValidationErrors | null {
   return control.get('password')?.value === control.get('confirmacion')?.value
     ? null
