@@ -33,19 +33,20 @@
         }}</span>
         <h2 id="photo-title">Tu fotografía</h2>
         <label for="profile-photo">Seleccionar foto</label>
-        <p id="photo-help">JPG, PNG o WebP · máximo 1 MB</p>
+        <p id="photo-help">JPG, PNG o WebP de hasta 15 MB. Pulsa «Guardar cambios» para subirla.</p>
         <input
           id="profile-photo"
           class="photo-input"
           type="file"
           accept="image/png,image/jpeg,image/webp"
+          [disabled]="guardando()"
           aria-describedby="photo-help"
           (change)="foto($event)"
         />
         <button
           class="secondary"
           type="button"
-          [disabled]="!imagen() && !leyendo()"
+          [disabled]="guardando() || (!imagen() && !leyendo())"
           (click)="quitarFoto()"
         >
           Quitar foto
@@ -95,8 +96,8 @@
       }
     </p>
     <div class="save-bar">
-      <button class="action" type="submit" [disabled]="leyendo()">
-        {{ leyendo() ? 'Procesando foto…' : 'Guardar cambios' }}</button
+      <button class="action" type="submit" [disabled]="leyendo() || guardando()">
+        {{ leyendo() ? 'Procesando foto…' : guardando() ? 'Guardando…' : 'Guardar cambios' }}</button
       ><span>Los campos con * son obligatorios.</span>
     </div>
     <p role="status" aria-live="polite">{{ mensaje() }}</p>

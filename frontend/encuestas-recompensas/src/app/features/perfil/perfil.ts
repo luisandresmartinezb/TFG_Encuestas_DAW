@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ProfileService } from '../../core/profile.service';
+import { apiError } from '../../core/api.service';
 @Component({
   selector: 'app-perfil',
   imports: [ReactiveFormsModule, RouterLink],
@@ -31,23 +32,29 @@ export class Perfil {
   readonly mensaje = signal('');
   readonly error = signal('');
   readonly leyendo = signal(false);
+  readonly guardando = signal(false);
+  private readonly fotoEditada = signal(false);
   private lectura = 0;
   constructor() {
     effect(() => {
       const profile = this.profiles.perfil();
-      if (this.form.pristine && !this.lectura) {
+      if (this.form.pristine) {
         this.form.patchValue(profile);
+      }
+      if (!this.fotoEditada()) {
         this.imagen.set(profile.foto);
       }
     });
   }
   async guardar(): Promise<void> {
+    if (this.guardando()) return;
     this.error.set('');
     this.mensaje.set('');
     if (this.form.invalid || this.leyendo()) {
       this.form.markAllAsTouched();
       return;
     }
+    this.guardando.set(true);
     try {
       const values = this.form.getRawValue();
       await this.profiles.guardar({
@@ -56,16 +63,18 @@ export class Perfil {
         correo: this.auth.usuario()?.email ?? '',
         foto: this.imagen(),
       });
+      this.fotoEditada.set(false);
       this.mensaje.set('Cambios guardados.');
-    } catch {
-      this.error.set(
-        'No se pudo guardar el perfil. Inténtalo de nuevo.',
-      );
+    } catch (error) {
+      this.error.set(apiError(error));
+    } finally {
+      this.guardando.set(false);
     }
   }
   quitarFoto(): void {
     this.lectura++;
     this.leyendo.set(false);
+    this.fotoEditada.set(true);
     this.imagen.set('');
     this.mensaje.set('Guarda los cambios para confirmar.');
   }
@@ -79,22 +88,28 @@ export class Perfil {
     this.leyendo.set(false);
     this.error.set('');
     this.mensaje.set('');
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 1024 * 1024) {
-      this.error.set('Elige una imagen JPG, PNG o WebP de máximo 1 MB.');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024) {
+      this.error.set('Elige una imagen JPG, PNG o WebP de máximo 15 MB.');
       return;
     }
     this.leyendo.set(true);
+    const url = URL.createObjectURL(file);
     try {
-      const bitmap = await createImageBitmap(file);
-      bitmap.close();
-      const data = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () =>
-          typeof reader.result === 'string' ? resolve(reader.result) : reject();
-        reader.onerror = () => reject();
-        reader.readAsDataURL(file);
-      });
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('No se pudo preparar la fotografía');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL('image/jpeg', 0.85);
       if (lectura === this.lectura) {
+        this.fotoEditada.set(true);
         this.imagen.set(data);
         this.mensaje.set('Foto preparada. Guarda los cambios para conservarla.');
       }
@@ -102,6 +117,7 @@ export class Perfil {
       if (lectura === this.lectura)
         this.error.set('No se ha podido leer la imagen. Selecciona otra fotografía.');
     } finally {
+      URL.revokeObjectURL(url);
       if (lectura === this.lectura) this.leyendo.set(false);
     }
   }
