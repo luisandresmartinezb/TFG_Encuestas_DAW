@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+﻿import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { apiError } from '../../../core/api.service';
 import { AuthService } from '../../../core/auth.service';
 @Component({
   selector: 'app-login',
@@ -17,13 +18,22 @@ export class Login {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
   });
-  iniciarSesion(): void {
+  ocupado = false;
+  async iniciarSesion(): Promise<void> {
+    if (this.ocupado) return;
     this.error = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const { email, password } = this.form.getRawValue();
-    if (!this.auth.entrar(email, password)) this.error = 'Correo o contraseña incorrectos.';
+    this.ocupado = true;
+    try {
+      await this.auth.entrar(email, password);
+    } catch (error) {
+      this.error = apiError(error);
+    } finally {
+      this.ocupado = false;
+    }
   }
 }

@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+﻿import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormArray, FormControl, Validators } from '@angular/forms';
-import { DemoDataService, EncuestaDemo } from '../../core/demo-data.service';
+import { WorkspaceService, EncuestaDto } from '../../core/workspace.service';
 @Component({
   selector: 'app-encuestas',
   imports: [ReactiveFormsModule],
@@ -8,19 +8,29 @@ import { DemoDataService, EncuestaDemo } from '../../core/demo-data.service';
   styleUrl: './encuestas.scss',
 })
 export class Encuestas {
-  readonly demo = inject(DemoDataService);
-  readonly seleccionada = signal<EncuestaDemo | null>(null);
+  readonly workspace = inject(WorkspaceService);
+  readonly seleccionada = signal<EncuestaDto | null>(null);
   readonly mensaje = signal('');
+  readonly estrellas = new FormControl(-1, {
+    nonNullable: true,
+    validators: [Validators.min(0), Validators.max(5)],
+  });
+  readonly comentario = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.maxLength(1000)],
+  });
   readonly respuestas = new FormArray<FormControl<number>>([]);
-  abrir(e: EncuestaDemo): void {
+  abrir(e: EncuestaDto): void {
     this.mensaje.set('');
-    this.demo.error.set('');
+    this.workspace.error.set('');
     this.respuestas.clear();
+    this.estrellas.reset();
+    this.comentario.reset();
     for (const _ of e.preguntas)
       this.respuestas.push(
-        new FormControl(0, {
+        new FormControl(-1, {
           nonNullable: true,
-          validators: [Validators.min(1), Validators.max(5)],
+          validators: [Validators.min(0), Validators.max(5)],
         }),
       );
     this.seleccionada.set(e);
@@ -31,14 +41,27 @@ export class Encuestas {
     this.seleccionada.set(null);
     setTimeout(() => document.getElementById('survey-' + id)?.focus());
   }
-  enviar(): void {
-    if (this.respuestas.invalid) {
+  async enviar(): Promise<void> {
+    if (this.respuestas.invalid || this.estrellas.invalid || this.comentario.invalid) {
       this.respuestas.markAllAsTouched();
+      this.estrellas.markAsTouched();
+      this.comentario.markAsTouched();
       return;
     }
     const e = this.seleccionada();
-    if (e && this.demo.completar(e.id, this.respuestas.getRawValue())) {
-      this.mensaje.set('¡Encuesta enviada! Has conseguido ' + e.puntos + ' puntos.');
+    if (!e) return;
+    const response = await this.workspace.completar(
+      e.id,
+      this.respuestas.getRawValue(),
+      this.estrellas.value,
+      this.comentario.value,
+    );
+    if (response) {
+      this.mensaje.set(
+        response.puntos
+          ? 'Encuesta enviada. Has sumado ' + this.workspace.euros(response.puntos) + ' a tu saldo.'
+          : 'Encuesta enviada. Gracias por participar.',
+      );
       this.cerrar();
     }
   }

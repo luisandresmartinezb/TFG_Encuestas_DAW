@@ -1,47 +1,53 @@
-<main class="workspace">
+﻿<main class="workspace">
   <header class="welcome">
     <div>
       <span class="eyebrow">TU ESPACIO PERSONAL</span>
-      <h1>¡Hola, {{ demo.datos().perfil.nombre }}!</h1>
+      <h1>¡Hola, {{ workspace.datos().perfil.nombre }}!</h1>
       <p>Cada opinión cuenta. Sigue avanzando hacia tu próxima recompensa.</p>
     </div>
     <a routerLink="/perfil" class="action">Editar perfil →</a>
   </header>
+  <p class="error" role="alert">{{ workspace.error() }}</p>
   <section class="metrics" aria-label="Resumen de participación">
     <article class="metric">
-      <span>Encuestas completadas</span><strong>{{ demo.datos().completadas.length }}</strong>
+      <span>Encuestas completadas</span><strong>{{ workspace.datos().completadas.length }}</strong>
     </article>
     <article class="metric">
-      <span>Puntos disponibles</span><strong>{{ demo.puntos() }}</strong>
+      <span>Saldo disponible</span><strong>{{ workspace.euros(workspace.puntos()) }}</strong>
     </article>
     <article class="metric">
-      <span>Premios canjeados</span><strong>{{ demo.datos().canjes.length }}</strong>
+      <span>Premios canjeados</span><strong>{{ workspace.datos().canjes.length }}</strong>
     </article>
   </section>
   <div class="daily-banner">
     <div>
-      <h2>Tu actividad de hoy</h2>
+      <h2>Tu próximo cheque de 20 €</h2>
       <p>
-        Has completado {{ demo.realizadasHoy() }} de 3 encuestas. Te quedan
-        {{ demo.restantesHoy() }}.
+        {{ workspace.datos().progreso }} de {{ workspace.datos().meta }} encuestas con 4 o 5
+        estrellas y comentario.
       </p>
+      <progress
+        [value]="workspace.datos().progreso"
+        [max]="workspace.datos().meta"
+        aria-label="Progreso hacia el cheque"
+      ></progress>
     </div>
     <a routerLink="/encuestas" class="action">Ver encuestas</a>
   </div>
   <h2>¿Qué quieres hacer hoy?</h2>
   <section class="feature-grid">
     <a routerLink="/encuestas" class="feature"
-      ><span class="pill">01 · Participa</span>
+      ><span class="pill">Participa</span>
       <h3>Mis encuestas</h3>
-      <p>Responde preguntas con valoraciones de 1 a 5 estrellas.</p>
+      <p>Responde preguntas con valoraciones de 0 a 5 estrellas.</p>
       <span>Ir a encuestas →</span></a
     ><a routerLink="/recompensas" class="feature"
-      ><span class="pill">02 · Disfruta</span>
+      ><span class="pill">Disfruta</span>
       <h3>Recompensas</h3>
       <p>Consulta el catálogo y el estado de tus cheques.</p>
       <span>Ver premios →</span></a
     ><a routerLink="/perfil" class="feature"
-      ><span class="pill">03 · Personaliza</span>
+      ><span class="pill">Personaliza</span>
       <h3>Mi perfil</h3>
       <p>Actualiza tu fotografía y tus datos personales.</p>
       <span>Editar datos →</span></a
@@ -49,17 +55,13 @@
   </section>
   <h2>Tu actividad reciente</h2>
   <div class="data-card">
-    @for (r of demo.misRespuestas(); track r.id) {
+    @for (r of workspace.misRespuestas(); track r.id) {
       <div class="data-row">
         <strong>{{ r.titulo }}</strong
-        ><span class="pill">+{{ r.puntos }} puntos</span>
+        ><span class="pill">{{ workspace.euros(r.puntos) }}</span>
       </div>
     } @empty {
       <p>Todavía no has respondido encuestas. ¡Empieza con la primera!</p>
     }
   </div>
-  <p class="demo-note">
-    Datos de demostración guardados por cuenta en este navegador. La sincronización con MongoDB
-    requiere conectar la API.
-  </p>
 </main>

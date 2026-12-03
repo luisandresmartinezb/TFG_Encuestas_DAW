@@ -1,24 +1,24 @@
-<main class="workspace">
+﻿<main class="workspace">
   <header class="section-head">
     <div>
       <span class="eyebrow">PARTICIPA Y SUMA</span>
       <h1>Mis encuestas</h1>
-      <p>Tu opinión cuenta. Responde y consigue puntos.</p>
+      <p>Tu opinión cuenta. Responde y consulta tu progreso.</p>
     </div>
-    <span class="pill">{{ demo.restantesHoy() }} de 3 disponibles hoy</span>
+    <span class="pill">{{ workspace.disponibles() }} pendientes</span>
   </header>
   <p role="status">{{ mensaje() }}</p>
-  <p role="alert" class="error">{{ demo.error() }}</p>
+  <p role="alert" class="error">{{ workspace.error() }}</p>
   @if (seleccionada(); as e) {
     <section class="profile-card" aria-labelledby="survey-title">
       <h2 id="survey-title" tabindex="-1">{{ e.titulo }}</h2>
-      <p>{{ e.descripcion }} · +{{ e.puntos }} puntos</p>
-      <p>Valora cada pregunta de 1 (muy insatisfecho) a 5 (muy satisfecho).</p>
+      <p>{{ e.descripcion }}</p>
+      <p>Valora cada pregunta de 0 (muy insatisfecho) a 5 (muy satisfecho).</p>
       <form (ngSubmit)="enviar()">
         @for (p of e.preguntas; track $index; let i = $index) {
           <fieldset class="rating">
             <legend>{{ i + 1 }}. {{ p }}</legend>
-            @for (n of [1, 2, 3, 4, 5]; track n) {
+            @for (n of [0, 1, 2, 3, 4, 5]; track n) {
               <label class="star-option" [class.chosen]="respuestas.at(i).value === n"
                 ><input
                   type="radio"
@@ -34,31 +34,49 @@
             }
           </fieldset>
         }
+        <fieldset class="rating">
+          <legend>Valoración general</legend>
+          @for (n of [0, 1, 2, 3, 4, 5]; track n) {
+            <label class="star-option" [class.chosen]="estrellas.value === n">
+              <input type="radio" name="estrellas" [formControl]="estrellas" [value]="n" />
+              <span aria-hidden="true">★</span><span>{{ n }}</span
+              ><span class="sr-only"> de 5 estrellas</span>
+            </label>
+          }
+          @if (estrellas.touched && estrellas.invalid) {
+            <p class="error">Selecciona una valoración general.</p>
+          }
+        </fieldset>
+        <label class="survey-comment"
+          >Comentario
+          <textarea
+            [formControl]="comentario"
+            rows="4"
+            maxlength="1000"
+            placeholder="Cuéntanos qué funcionó bien y qué se podría mejorar"
+          ></textarea>
+        </label>
         <div class="save-bar">
-          <button class="action" type="submit">Enviar respuestas</button
+          <button class="action" type="submit" [disabled]="workspace.ocupado()">
+            Enviar respuestas</button
           ><button class="secondary" type="button" (click)="cerrar()">Volver al listado</button>
         </div>
       </form>
     </section>
   } @else {
     <div class="feature-grid">
-      @for (e of demo.datos().encuestas; track e.id) {
+      @for (e of workspace.datos().encuestas; track e.id) {
         <article class="feature">
           <span class="pill">{{ e.preguntas.length }} preguntas</span>
           <h2>{{ e.titulo }}</h2>
           <p>{{ e.descripcion }}</p>
-          <p class="points">+{{ e.puntos }} puntos</p>
-          @if (demo.datos().completadas.includes(e.id)) {
+
+          @if (workspace.datos().completadas.includes(e.id)) {
             <span class="pill">Completada</span>
           } @else if (!e.activa) {
             <span class="pill">Pausada</span>
           } @else {
-            <button
-              class="action"
-              [id]="'survey-' + e.id"
-              [disabled]="demo.restantesHoy() === 0"
-              (click)="abrir(e)"
-            >
+            <button class="action" [id]="'survey-' + e.id" (click)="abrir(e)">
               Responder encuesta
             </button>
           }
@@ -68,8 +86,15 @@
       }
     </div>
   }
-  <p class="demo-note">
-    Demostración local: máximo 3 encuestas al día por cuenta. Los puntos son fijos por encuesta y no
-    dependen de la valoración. El servidor deberá verificar estos límites.
-  </p>
+  <section class="reward-rules" aria-label="Cómo funcionan las recompensas">
+    <h2>Cómo sumas saldo</h2>
+    <ul class="feature-grid">
+      <li>
+        <strong>4 o 5 estrellas</strong
+        ><span>20 € por cada {{ workspace.datos().meta }} encuestas con comentario.</span>
+      </li>
+      <li><strong>2 o 3 estrellas</strong><span>5 € por encuesta.</span></li>
+      <li><strong>0 o 1 estrella</strong><span>La respuesta se guarda sin añadir saldo.</span></li>
+    </ul>
+  </section>
 </main>

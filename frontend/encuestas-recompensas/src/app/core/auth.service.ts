@@ -1,5 +1,7 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+﻿import { Injectable, signal, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { ApiService } from './api.service';
+
 export type Rol = 'USER' | 'ADMIN';
 export interface Sesion {
   nombre: string;
@@ -9,51 +11,30 @@ export interface Sesion {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly router = inject(Router);
-  private readonly estado = signal<Sesion | null>(this.leerSesion());
+  private readonly api = inject(ApiService);
+  private readonly estado = signal<Sesion | null>(null);
   readonly usuario = this.estado.asReadonly();
   readonly autenticado = computed(() => this.estado() !== null);
-  private leerSesion(): Sesion | null {
-    try {
-      const data: unknown = JSON.parse(sessionStorage.getItem('encuestados_demo_sesion') ?? 'null');
-      if (!data || typeof data !== 'object') return null;
-      const d = data as Record<string, unknown>;
-      if (
-        typeof d['nombre'] !== 'string' ||
-        typeof d['email'] !== 'string' ||
-        !['USER', 'ADMIN'].includes(String(d['rol']))
-      )
-        return null;
-      return d as unknown as Sesion;
-    } catch {
-      return null;
-    }
+  readonly listo = this.api.get<Sesion>('/auth/me').then(
+    (session) => this.estado.set(session),
+    () => undefined,
+  );
+  async entrar(email: string, password: string): Promise<void> {
+    await this.listo;
+    await this.iniciar('/auth/login', { email, password });
   }
-  // Solo demostración: estas credenciales no constituyen autenticación real.
-  entrar(email: string, password: string): boolean {
-    const correo = email.trim().toLowerCase();
-    const sesion: Sesion | null =
-      correo === 'usuario@demo.com' && password === 'Usuario123!'
-        ? { nombre: 'Usuario de prueba', email: correo, rol: 'USER' }
-        : correo === 'admin@demo.com' && password === 'Admin123!'
-          ? { nombre: 'Administrador', email: correo, rol: 'ADMIN' }
-          : null;
-    if (!sesion) return false;
-    try {
-      sessionStorage.setItem('encuestados_demo_sesion', JSON.stringify(sesion));
-    } catch {
-      return false;
-    }
-    this.estado.set(sesion);
-    void this.router.navigateByUrl(sesion.rol === 'ADMIN' ? '/admin' : '/dashboard');
-    return true;
+  async registrar(nombre: string, email: string, password: string): Promise<void> {
+    await this.listo;
+    await this.iniciar('/auth/register', { nombre, email, password });
   }
-  salir(): void {
+  private async iniciar(path: string, body: object): Promise<void> {
+    const session = await this.api.post<Sesion>(path, body);
+    this.estado.set(session);
+    await this.router.navigateByUrl(session.rol === 'ADMIN' ? '/admin' : '/dashboard');
+  }
+  async salir(): Promise<void> {
+    await this.api.post('/auth/logout', {});
     this.estado.set(null);
-    try {
-      sessionStorage.removeItem('encuestados_demo_sesion');
-    } catch {
-      /* La sesión en memoria ya está cerrada. */
-    }
-    void this.router.navigateByUrl('/');
+    await this.router.navigateByUrl('/');
   }
 }

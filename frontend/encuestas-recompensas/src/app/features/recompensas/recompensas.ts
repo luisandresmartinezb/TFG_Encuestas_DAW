@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+﻿import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { DemoDataService } from '../../core/demo-data.service';
+import { WorkspaceService } from '../../core/workspace.service';
 @Component({
   selector: 'app-recompensas',
   imports: [DatePipe],
@@ -8,17 +8,17 @@ import { DemoDataService } from '../../core/demo-data.service';
   styleUrl: './recompensas.scss',
 })
 export class Recompensas {
-  readonly demo = inject(DemoDataService);
+  readonly workspace = inject(WorkspaceService);
   readonly mensaje = signal('');
   readonly pendiente = signal<number | null>(null);
   solicitar(id: number): void {
     this.pendiente.set(id);
     this.mensaje.set('');
-    this.demo.error.set('');
+    this.workspace.error.set('');
   }
-  canjear(): void {
+  async canjear(): Promise<void> {
     const id = this.pendiente();
-    if (id !== null && this.demo.canjear(id))
+    if (id !== null && (await this.workspace.canjear(id)))
       this.mensaje.set('Solicitud registrada. Puedes consultar su estado en tu historial.');
     this.pendiente.set(null);
   }

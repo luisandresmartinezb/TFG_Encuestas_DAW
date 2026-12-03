@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { calculateReward } from './rewards.js';
+
+test('aplica cada tramo de estrellas y conserva el progreso', () => {
+  for (const stars of [0, 1]) {
+    assert.deepEqual(calculateReward(stars, 'Comentario', 3, 8), { credit: 0, progress: 3 });
+  }
+  for (const stars of [2, 3]) {
+    assert.deepEqual(calculateReward(stars, '', 3, 8), { credit: 500, progress: 3 });
+  }
+  assert.deepEqual(calculateReward(4, '  ', 3, 8), { credit: 0, progress: 3 });
+  assert.deepEqual(calculateReward(4, 'Comentario', 3, 8), { credit: 0, progress: 4 });
+});
+
+test('concede el cheque al alcanzar la meta y reinicia el contador', () => {
+  for (const goal of [8, 10]) {
+    assert.deepEqual(calculateReward(5, 'Comentario', goal - 1, goal), { credit: 2000, progress: 0 });
+  }
+});

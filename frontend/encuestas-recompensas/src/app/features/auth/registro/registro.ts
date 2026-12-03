@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+﻿import { Component, inject } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -7,6 +7,8 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/auth.service';
+import { apiError } from '../../../core/api.service';
 function coincidencia(control: AbstractControl): ValidationErrors | null {
   return control.get('password')?.value === control.get('confirmacion')?.value
     ? null
@@ -22,7 +24,9 @@ export class Registro {
   private readonly fb = inject(FormBuilder);
   mostrar = false;
   mostrarConfirmacion = false;
-  enviado = false;
+  error = '';
+  ocupado = false;
+  private readonly auth = inject(AuthService);
   readonly form = this.fb.nonNullable.group(
     {
       nombre: ['', [Validators.required, Validators.maxLength(80), Validators.pattern(/\S/)]],
@@ -32,14 +36,21 @@ export class Registro {
     },
     { validators: coincidencia },
   );
-  registrar(): void {
-    this.enviado = false;
+  async registrar(): Promise<void> {
+    if (this.ocupado) return;
+    this.error = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    this.enviado = true;
-    this.form.controls.password.reset();
-    this.form.controls.confirmacion.reset();
+    const { nombre, email, password } = this.form.getRawValue();
+    this.ocupado = true;
+    try {
+      await this.auth.registrar(nombre, email, password);
+    } catch (error) {
+      this.error = apiError(error);
+    } finally {
+      this.ocupado = false;
+    }
   }
 }

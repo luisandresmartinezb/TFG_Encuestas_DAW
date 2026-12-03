@@ -12,7 +12,12 @@
   margin: 0;
 }
 .daily-banner p {
-  margin-bottom: 0;
+  margin-bottom: 0.75rem;
+}
+.daily-banner progress {
+  width: min(100%, 22rem);
+  height: 0.8rem;
+  accent-color: #176f96;
 }
 @media (max-width: 550px) {
   .daily-banner {

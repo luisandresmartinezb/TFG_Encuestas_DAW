@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+﻿import { Component, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
@@ -30,7 +30,16 @@ export class Perfil {
   readonly error = signal('');
   readonly leyendo = signal(false);
   private lectura = 0;
-  guardar(): void {
+  constructor() {
+    effect(() => {
+      const profile = this.profiles.perfil();
+      if (this.form.pristine && !this.lectura) {
+        this.form.patchValue(profile);
+        this.imagen.set(profile.foto);
+      }
+    });
+  }
+  async guardar(): Promise<void> {
     this.error.set('');
     this.mensaje.set('');
     if (this.form.invalid || this.leyendo()) {
@@ -39,16 +48,16 @@ export class Perfil {
     }
     try {
       const values = this.form.getRawValue();
-      this.profiles.guardar({
+      await this.profiles.guardar({
         ...values,
         nombre: values.nombre.trim(),
         correo: this.auth.usuario()?.email ?? '',
         foto: this.imagen(),
       });
-      this.mensaje.set('Cambios guardados en este navegador.');
+      this.mensaje.set('Cambios guardados.');
     } catch {
       this.error.set(
-        'No se pudo guardar. El almacenamiento puede estar lleno o bloqueado. Prueba con una foto más pequeña.',
+        'No se pudo guardar el perfil. Inténtalo de nuevo.',
       );
     }
   }

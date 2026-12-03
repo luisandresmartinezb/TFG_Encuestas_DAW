@@ -1,7 +1,7 @@
-<main class="admin-layout">
+﻿<main class="admin-layout">
   <aside class="sidebar">
     <div class="sidebar-title">Administración</div>
-    <p>Encuestados · Demo</p>
+    <p>Encuestados</p>
     <nav aria-label="Secciones de administración">
       <button
         [class.selected]="tab === 'resumen'"
@@ -48,13 +48,14 @@
       <p>Encuestas, participantes y recompensas en un solo lugar.</p>
       <div class="metrics">
         <article class="metric">
-          <span>Usuarios de prueba</span><strong>{{ demo.datos().usuarios.length }}</strong>
+          <span>Usuarios</span><strong>{{ workspace.datos().usuarios.length }}</strong>
         </article>
         <article class="metric">
           <span>Encuestas activas</span><strong>{{ activas() }}</strong>
         </article>
         <article class="metric">
-          <span>Respuestas recibidas</span><strong>{{ demo.datos().respuestas.length }}</strong>
+          <span>Respuestas recibidas</span
+          ><strong>{{ workspace.datos().respuestas.length }}</strong>
         </article>
       </div>
       <h2>Acciones rápidas</h2>
@@ -67,14 +68,11 @@
     @if (tab === 'usuarios') {
       <span class="eyebrow">PARTICIPANTES</span>
       <h1>Gestión de usuarios</h1>
-      <p>
-        Activa o suspende la participación de las cuentas de prueba. Los roles y las altas reales se
-        gestionarán en el servidor.
-      </p>
+      <p>Activa o suspende cuentas y asigna permisos de administración.</p>
       <div class="data-card">
         <table>
           <caption class="sr-only">
-            Cuentas de demostración
+            Cuentas registradas
           </caption>
           <thead>
             <tr>
@@ -86,7 +84,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (u of demo.datos().usuarios; track u.correo) {
+            @for (u of workspace.datos().usuarios; track u.correo) {
               <tr>
                 <td>{{ u.nombre }}</td>
                 <td>{{ u.correo }}</td>
@@ -98,10 +96,20 @@
                   <button
                     class="action"
                     [disabled]="u.correo === auth.usuario()?.email"
-                    (click)="demo.cambiarUsuario(u.correo)"
+                    (click)="workspace.cambiarUsuario(u.correo)"
                     [attr.aria-label]="(u.activo ? 'Suspender a ' : 'Activar a ') + u.nombre"
                   >
                     {{ u.activo ? 'Suspender' : 'Activar' }}
+                  </button>
+                  <button
+                    class="action"
+                    type="button"
+                    [disabled]="u.correo === auth.usuario()?.email || workspace.ocupado()"
+                    (click)="workspace.cambiarRol(u.correo, u.rol === 'ADMIN' ? 'USER' : 'ADMIN')"
+                  >
+                    {{
+                      u.rol === 'ADMIN' ? 'Quitar rol de administrador' : 'Dar rol de administrador'
+                    }}
                   </button>
                 </td>
               </tr>
@@ -116,16 +124,7 @@
       <form class="editor-card" [formGroup]="encuesta" (ngSubmit)="crearEncuesta()">
         <h2>Nueva encuesta</h2>
         <div class="form-grid">
-          <label>Título *<input formControlName="titulo" maxlength="120" required /></label
-          ><label
-            >Puntos *<input
-              type="number"
-              min="1"
-              max="10000"
-              step="1"
-              formControlName="puntos"
-              required
-          /></label>
+          <label>Título *<input formControlName="titulo" maxlength="120" required /></label>
           <label class="full-width"
             >Descripción<textarea formControlName="descripcion" rows="2" maxlength="500"></textarea>
           </label>
@@ -141,28 +140,26 @@
         </div>
         <p id="questions-help">
           Escribe una pregunta por línea: de 1 a 10 preguntas, máximo 250 caracteres cada una. Se
-          responderán de 1 a 5 estrellas.
+          responderán de 0 a 5 estrellas.
         </p>
         @if (encuesta.touched && encuesta.invalid) {
-          <p class="error">
-            Completa título y preguntas. Los puntos deben ser un entero entre 1 y 10 000.
-          </p>
+          <p class="error">Completa el título y las preguntas.</p>
         }
         <button class="action" type="submit">Publicar encuesta</button>
       </form>
       <div class="data-card">
-        @for (e of demo.datos().encuestas; track e.id) {
+        @for (e of workspace.datos().encuestas; track e.id) {
           <div class="data-row">
             <div>
               <strong>{{ e.titulo }}</strong>
               <p>
-                {{ e.puntos }} puntos · {{ e.preguntas.length }} preguntas ·
+                {{ e.preguntas.length }} preguntas ·
                 {{ e.activa ? 'Activa' : 'Pausada' }}
               </p>
             </div>
             <button
               class="action"
-              (click)="demo.cambiarEncuesta(e.id)"
+              (click)="workspace.cambiarEncuesta(e.id)"
               [attr.aria-label]="(e.activa ? 'Pausar ' : 'Activar ') + e.titulo"
             >
               {{ e.activa ? 'Pausar' : 'Activar' }}
@@ -181,30 +178,30 @@
         <div class="form-grid">
           <label>Nombre *<input formControlName="nombre" maxlength="120" required /></label
           ><label
-            >Coste en puntos *<input
+            >Precio en euros *<input
               formControlName="puntos"
               type="number"
-              min="1"
-              max="100000"
-              step="1"
+              min="0.01"
+              max="1000"
+              step="0.01"
               required
           /></label>
         </div>
         @if (premio.touched && premio.invalid) {
-          <p class="error">Introduce un nombre y un coste entero entre 1 y 100 000.</p>
+          <p class="error">Introduce un nombre y un precio entre 0,01 € y 1.000 €.</p>
         }
         <button class="action" type="submit">Añadir recompensa</button>
       </form>
       <div class="data-card">
-        @for (p of demo.datos().premios; track p.id) {
+        @for (p of workspace.datos().premios; track p.id) {
           <div class="data-row">
             <div>
               <strong>{{ p.nombre }}</strong>
-              <p>{{ p.puntos }} puntos · {{ p.activo ? 'Disponible' : 'Pausada' }}</p>
+              <p>{{ workspace.euros(p.puntos) }} · {{ p.activo ? 'Disponible' : 'Pausada' }}</p>
             </div>
             <button
               class="action"
-              (click)="demo.cambiarPremio(p.id)"
+              (click)="workspace.cambiarPremio(p.id)"
               [attr.aria-label]="(p.activo ? 'Pausar ' : 'Activar ') + p.nombre"
             >
               {{ p.activo ? 'Pausar' : 'Activar' }}
@@ -228,7 +225,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (c of demo.datos().cheques; track c.id) {
+            @for (c of workspace.datos().cheques; track c.id) {
               <tr>
                 <td>{{ c.correo }}</td>
                 <td>{{ c.nombre }}</td>
@@ -238,7 +235,7 @@
                   <button
                     class="action"
                     [disabled]="c.estado === 'entregado'"
-                    (click)="demo.entregarCheque(c.id)"
+                    (click)="workspace.entregarCheque(c.id)"
                   >
                     Marcar entregado
                   </button>
@@ -258,10 +255,11 @@
       <h1>Resultados</h1>
       <div class="metrics">
         <article class="metric">
-          <span>Respuestas recibidas</span><strong>{{ demo.datos().respuestas.length }}</strong>
+          <span>Respuestas recibidas</span
+          ><strong>{{ workspace.datos().respuestas.length }}</strong>
         </article>
         <article class="metric">
-          <span>Cheques solicitados</span><strong>{{ demo.datos().cheques.length }}</strong>
+          <span>Cheques solicitados</span><strong>{{ workspace.datos().cheques.length }}</strong>
         </article>
         <article class="metric">
           <span>Encuestas activas</span><strong>{{ activas() }}</strong>
@@ -279,10 +277,10 @@
             </tr>
           </thead>
           <tbody>
-            @for (e of demo.datos().encuestas; track e.id) {
+            @for (e of workspace.datos().encuestas; track e.id) {
               <tr>
                 <td>{{ e.titulo }}</td>
-                <td>{{ demo.promedio(e.id) }}</td>
+                <td>{{ workspace.promedio(e.id) }}</td>
               </tr>
             }
           </tbody>
@@ -290,14 +288,15 @@
       </div>
       <h2>Últimas respuestas</h2>
       <div class="data-card">
-        @for (r of demo.datos().respuestas; track r.id) {
+        @for (r of workspace.datos().respuestas; track r.id) {
           <div class="data-row">
             <div>
               <strong>{{ r.titulo }}</strong>
               <p>{{ r.correo }} · {{ r.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
               <p>Valoraciones: {{ r.valores.join(' / ') }}</p>
             </div>
-            <span class="pill">+{{ r.puntos }} puntos</span>
+            <span class="pill">{{ r.estrellas }}/5 · {{ workspace.euros(r.puntos) }}</span>
+            <p>{{ r.comentario }}</p>
           </div>
         } @empty {
           <p>Los resultados aparecerán cuando un usuario responda una encuesta.</p>
@@ -305,10 +304,6 @@
       </div>
     }
     <p role="status">{{ mensaje() }}</p>
-    <p role="alert" class="error">{{ demo.error() }}</p>
-    <p class="demo-note">
-      Modo demostración. Los cambios se comparten únicamente entre las cuentas de este navegador. No
-      se emiten cheques reales. La autorización y la persistencia definitiva requieren la API.
-    </p>
+    <p role="alert" class="error">{{ workspace.error() }}</p>
   </section>
 </main>

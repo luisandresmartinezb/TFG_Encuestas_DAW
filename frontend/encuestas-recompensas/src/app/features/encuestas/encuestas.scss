@@ -41,3 +41,36 @@
 .feature h2 {
   font-size: 1.25rem;
 }
+
+.reward-rules {
+  margin-block: 2rem;
+}
+
+.reward-rules ul {
+  padding: 0;
+  list-style: none;
+}
+
+.reward-rules li {
+  display: grid;
+  gap: .45rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #eef4ff;
+  color: #172a4e;
+}
+
+.survey-comment {
+  display: grid;
+  gap: .5rem;
+  margin-block: 1rem;
+}
+
+.survey-comment textarea {
+  width: 100%;
+  padding: .8rem;
+  border: 1px solid #8797b0;
+  border-radius: .65rem;
+  font: inherit;
+  resize: vertical;
+}

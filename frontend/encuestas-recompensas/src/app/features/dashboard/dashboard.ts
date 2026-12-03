@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+﻿import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DemoDataService } from '../../core/demo-data.service';
+import { WorkspaceService } from '../../core/workspace.service';
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink],
@@ -8,5 +8,5 @@ import { DemoDataService } from '../../core/demo-data.service';
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
-  readonly demo = inject(DemoDataService);
+  readonly workspace = inject(WorkspaceService);
 }

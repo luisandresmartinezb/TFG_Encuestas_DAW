@@ -1,12 +1,8 @@
-<main class="page">
+﻿<main class="page">
   <section class="panel auth-card">
     <span class="eyebrow">EMPIEZA A PARTICIPAR</span>
     <h1>Crear cuenta</h1>
     <p class="muted">Completa tus datos para preparar el registro.</p>
-    <p class="notice">
-      Modo demostración: puedes comprobar el formulario. Crear cuentas reales estará disponible al
-      conectar la API.
-    </p>
     <form [formGroup]="form" (ngSubmit)="registrar()">
       <label class="form-field"
         >Nombre *<input
@@ -78,14 +74,9 @@
           Las contraseñas no coinciden.
         }
       </p>
-      <button class="btn-primary" type="submit">Validar registro de prueba</button>
+      <button class="btn-primary" type="submit" [disabled]="ocupado">Crear cuenta</button>
     </form>
-    @if (enviado) {
-      <p class="notice" role="status">
-        Datos validados. No se ha creado ninguna cuenta ni guardado la contraseña. Puedes acceder
-        con las cuentas de prueba del inicio de sesión.
-      </p>
-    }
+    @if (error) { <p class="error" role="alert">{{ error }}</p> }
     <p>¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
   </section>
 </main>
