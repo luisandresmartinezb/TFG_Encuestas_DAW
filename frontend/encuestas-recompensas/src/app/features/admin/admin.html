@@ -10,35 +10,35 @@
         [attr.aria-current]="tab === 'resumen' ? 'page' : null"
         (click)="cambiar('resumen')"
       >
-        Resumen
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#grid" /></svg> Resumen
       </button>
       <button
         [class.selected]="tab === 'usuarios'"
         [attr.aria-current]="tab === 'usuarios' ? 'page' : null"
         (click)="cambiar('usuarios')"
       >
-        Usuarios
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#person" /></svg> Usuarios
       </button>
       <button
         [class.selected]="tab === 'encuestas'"
         [attr.aria-current]="tab === 'encuestas' ? 'page' : null"
         (click)="cambiar('encuestas')"
       >
-        Encuestas
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#survey" /></svg> Encuestas
       </button>
       <button
         [class.selected]="tab === 'recompensas'"
         [attr.aria-current]="tab === 'recompensas' ? 'page' : null"
         (click)="cambiar('recompensas')"
       >
-        Recompensas y cheques
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#gift" /></svg> Recompensas y cheques
       </button>
       <button
         [class.selected]="tab === 'estadisticas'"
         [attr.aria-current]="tab === 'estadisticas' ? 'page' : null"
         (click)="cambiar('estadisticas')"
       >
-        Resultados
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#chart" /></svg> Resultados
       </button>
       <a routerLink="/perfil">Mi perfil y fotografía</a><a routerLink="/">← Ir al inicio</a>
     </nav>
@@ -132,7 +132,7 @@
       <form class="editor-card" [formGroup]="encuesta" (ngSubmit)="crearEncuesta()">
         <h2>Nueva encuesta</h2>
         <div class="form-grid">
-          <label>Título *<input formControlName="titulo" maxlength="120" required /></label>
+          <label>Título *<input formControlName="titulo" maxlength="120" placeholder="Ej. Hamburguesas de Burger King" required /></label>
           <label class="full-width"
             >Descripción<textarea formControlName="descripcion" rows="2" maxlength="500"></textarea>
           </label>
@@ -147,6 +147,8 @@
           </label>
         </div>
         <p id="questions-help">
+          Puedes elegir cualquier marca o producto, como un menú de McDonald’s, y preguntar por su
+          sabor, precio o presentación.
           Escribe una pregunta por línea: de 1 a 10 preguntas, máximo 250 caracteres cada una. Se
           responderán de 0 a 5 estrellas.
         </p>
@@ -155,11 +157,15 @@
         }
         <button class="action" type="submit">Publicar encuesta</button>
       </form>
+      <h2>Listado de encuestas</h2>
       <div class="data-card">
         @for (e of workspace.datos().encuestas; track e.id) {
           <div class="data-row">
             <div>
               <strong>{{ e.titulo }}</strong>
+              @if (e.descripcion) {
+                <p>{{ e.descripcion }}</p>
+              }
               <p>
                 {{ e.preguntas.length }} preguntas ·
                 {{ e.activa ? 'Activa' : 'Pausada' }}
@@ -273,26 +279,31 @@
           <span>Encuestas activas</span><strong>{{ activas() }}</strong>
         </article>
       </div>
-      <div class="data-card">
-        <table>
-          <caption>
-            Valoración media por encuesta (1 a 5)
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Encuesta</th>
-              <th scope="col">Media</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (e of workspace.datos().encuestas; track e.id) {
-              <tr>
-                <td>{{ e.titulo }}</td>
-                <td>{{ workspace.promedio(e.id) }}</td>
-              </tr>
+      <h2>Resultados por encuesta</h2>
+      <div class="survey-charts">
+        @for (resultado of resultados(); track resultado.encuesta.id) {
+          <figure class="data-card survey-chart">
+            <figcaption>{{ resultado.encuesta.titulo }}</figcaption>
+            @if (resultado.total) {
+              <p>Respuestas: {{ resultado.total }} · Media: {{ workspace.promedio(resultado.encuesta.id) }}/5</p>
+              <ul aria-label="Distribución de valoraciones de 0 a 5 estrellas">
+                @for (cantidad of resultado.recuentos; track $index) {
+                  <li>
+                    <span>{{ $index }} <span aria-hidden="true">★</span><span class="sr-only"> estrellas</span></span>
+                    <span class="chart-track" aria-hidden="true">
+                      <span class="chart-bar" [style.width.%]="cantidad / resultado.total * 100"></span>
+                    </span>
+                    <strong>{{ cantidad }}</strong>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p>Todavía no hay respuestas.</p>
             }
-          </tbody>
-        </table>
+          </figure>
+        } @empty {
+          <p>Publica una encuesta para ver sus resultados aquí.</p>
+        }
       </div>
       <h2>Últimas respuestas</h2>
       <div class="data-card">

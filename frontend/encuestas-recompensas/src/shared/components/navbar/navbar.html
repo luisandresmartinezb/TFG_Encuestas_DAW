@@ -2,34 +2,32 @@
      Este HTML se ha realizado así: La barra muestra enlaces distintos para visitantes, usuarios y administradores. -->
 <!-- Los enlaces se muestran según haya una sesión abierta y según el rol que tenga esa cuenta. -->
 <header class="navbar">
-  <a routerLink="/" class="logo"
-    ><img
-      ngSrc="/images/logo-encuestados.png"
-      width="260"
-      height="75"
-      priority
-      alt="Encuestados"
-      class="logo-imagen"
-  /></a>
+  <a routerLink="/" class="logo">
+    <span class="logo-mark"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#brand" /></svg></span>
+    Encuestados
+  </a>
   <nav aria-label="Menú principal">
     <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }"
       >Inicio</a
     >
     @if (auth.usuario(); as u) {
       @if (u.rol === 'ADMIN') {
-        <a routerLink="/admin">Administración</a>
+        <a routerLink="/admin" routerLinkActive="activo">Administración</a>
       } @else {
-        <a routerLink="/dashboard">Mi panel</a><a routerLink="/encuestas">Encuestas</a
-        ><a routerLink="/recompensas">Recompensas</a>
+        <a routerLink="/dashboard" routerLinkActive="activo">Mi panel</a>
+        <a routerLink="/encuestas" routerLinkActive="activo">Encuestas</a>
+        <a routerLink="/recompensas" routerLinkActive="activo">Recompensas</a>
       }
       <a routerLink="/perfil" routerLinkActive="activo" class="profile-link">
         @if (profiles.perfil().foto) {
           <img [src]="profiles.perfil().foto" alt="" width="32" height="32" />
+        } @else {
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#person" /></svg>
         }
         <span>Mi perfil</span></a
       ><button class="btn-registro" type="button" (click)="auth.salir()">Salir</button>
     } @else {
-      <a routerLink="/login">Iniciar sesión</a
+      <a routerLink="/login" routerLinkActive="activo">Iniciar sesión</a
       ><a routerLink="/registro" class="btn-registro">Registrarse</a>
     }
   </nav>

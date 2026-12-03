@@ -1,92 +1,50 @@
-/* Programado por Luis Andres. Controla el aspecto y la distribución de los elementos de esta pantalla. */
-/* El diseño agrupa el logotipo, los enlaces y los botones de cuenta. */
+﻿/* Programado por Luis Andres. */
 .navbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  background: #14213d;
-  padding: 10px 4%;
-  min-height: 90px;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.logo-imagen {
-  display: block;
-  width: 260px;
-  height: 75px;
-  object-fit: contain;
-}
-
-nav {
-  display: flex;
-  align-items: center;
-  gap: 22px;
   flex-wrap: wrap;
+  gap: 16px 28px;
+  padding: 14px max(24px, calc((100% - 1192px) / 2));
+  background: white;
+  border-bottom: 1px solid var(--line);
 }
-
-nav a {
-  color: white;
-  text-decoration: none;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-nav a:hover {
-  color: #38bdf8;
-}
-
-.btn-registro {
-  background: #00b8e4;
-  color: white !important;
-  padding: 12px 18px;
-  border-radius: 8px;
-}
-
-@media (max-width: 768px) {
-  .navbar {
-    flex-direction: column;
-    padding: 12px;
-  }
-
-  .logo-imagen {
-    width: 220px;
-    height: 65px;
-  }
-
-  nav {
-    justify-content: center;
-    gap: 14px;
-  }
-}
-
-nav button.btn-registro {
-  border: 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-.activo {
-  color: #38bdf8 !important;
-}
-.profile-link {
+.logo, nav, nav a, .logo-mark {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
 }
-.profile-link img {
-  border-radius: 50%;
-  object-fit: cover;
+.logo {
+  gap: 10px;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.045em;
 }
-.navbar .btn-registro {
-  background: #08779c;
+.logo-mark {
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: white;
+  background: var(--accent);
 }
-.navbar a:focus-visible,
-.navbar button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
+nav { flex-wrap: wrap; gap: 4px; }
+nav a, nav button {
+  gap: 6px;
+  padding: 9px 12px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  font-weight: 650;
 }
+nav a:hover, nav a.activo {
+  color: var(--accent);
+  background: var(--tint);
+}
+nav .btn-registro {
+  color: white;
+  background: var(--accent);
+}
+nav .btn-registro:hover { color: white; background: var(--accent-hover); }
+.profile-link img { border-radius: 50%; object-fit: cover; }

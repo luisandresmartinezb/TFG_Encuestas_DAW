@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="brand" viewBox="0 0 24 24"><path d="M5 5h14v11H9l-4 3V5Zm4 5 2 2 4-4" /></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0" /></symbol>
+  <symbol id="survey" viewBox="0 0 24 24"><path d="M8 4H5v17h14V4h-3 M8 3h8v4H8z M8 13l2 2 5-5" /></symbol>
+  <symbol id="gift" viewBox="0 0 24 24"><path d="M3 8h18v4H3z M5 12v9h14v-9 M12 8v13 M12 8H8a2.5 2.5 0 1 1 2.5-2.5L12 8Zm0 0h4a2.5 2.5 0 1 0-2.5-2.5L12 8Z" /></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 4v16h16 M8 15v-3 M12 15V8 M16 15v-5" /></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z" /></symbol>
+</svg>

@@ -1,12 +1,10 @@
 /* Programado por Luis Andres. Comparte el aspecto de las tarjetas, tablas y formularios de los paneles. */
-$navy: #142341;
-$blue: #009ed0;
 /* Estos estilos se reutilizan para que las tarjetas y los controles tengan el mismo aspecto en distintos paneles. */
 .workspace {
   max-width: 1180px;
   margin: 0 auto;
   padding: 48px 24px 72px;
-  color: $navy;
+  color: var(--ink);
 }
 .welcome,
 .section-head {
@@ -27,14 +25,14 @@ $blue: #009ed0;
 }
 .workspace p,
 .admin-content p {
-  color: #60718c;
+  color: var(--muted);
   line-height: 1.6;
 }
 .eyebrow {
   font-size: 0.75rem;
   letter-spacing: 0.14em;
   font-weight: 800;
-  color: #008ab7;
+  color: var(--accent);
 }
 .metrics {
   display: grid;
@@ -47,7 +45,7 @@ $blue: #009ed0;
 .profile-card,
 .data-card {
   background: white;
-  border: 1px solid #e0e8f4;
+  border: 1px solid var(--line);
   border-radius: 18px;
   box-shadow: 0 8px 28px rgba(16, 34, 65, 0.05);
 }
@@ -72,7 +70,7 @@ $blue: #009ed0;
 .feature {
   padding: 25px;
   text-decoration: none;
-  color: $navy;
+  color: var(--ink);
   text-align: left;
   cursor: pointer;
   font: inherit;
@@ -89,7 +87,7 @@ $blue: #009ed0;
 }
 .feature > span:last-child,
 .points {
-  color: #007eaa;
+  color: var(--accent);
   font-weight: 700;
 }
 .feature:hover {
@@ -100,7 +98,7 @@ $blue: #009ed0;
 .upload {
   display: inline-block;
   border: 0;
-  background: $blue;
+  background: var(--accent);
   color: white;
   border-radius: 10px;
   padding: 12px 18px;
@@ -115,10 +113,10 @@ $blue: #009ed0;
 .pill,
 .points-box {
   display: inline-block;
-  background: #e5f5ff;
+  background: var(--tint);
   border-radius: 30px;
   padding: 9px 15px;
-  color: #08668c;
+  color: var(--accent);
   font-weight: 700;
 }
 .demo-note {
@@ -176,11 +174,12 @@ $blue: #009ed0;
   display: grid;
   grid-template-columns: 245px minmax(0, 1fr);
   min-height: calc(100vh - 80px);
-  background: #f3f7fc;
+  background: var(--canvas);
 }
 .sidebar {
-  background: #122442;
-  color: white;
+  background: white;
+  border-inline-end: 1px solid var(--line);
+  color: var(--ink);
   padding: 28px 16px;
   display: flex;
   flex-direction: column;
@@ -191,13 +190,16 @@ $blue: #009ed0;
   font-weight: 800;
 }
 .sidebar p {
-  color: #b6cce3;
+  color: var(--muted);
 }
 .sidebar button,
 .sidebar a {
   border: 0;
   background: transparent;
-  color: white;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   text-align: left;
   padding: 14px;
   border-radius: 9px;
@@ -205,9 +207,11 @@ $blue: #009ed0;
   text-decoration: none;
   font: inherit;
 }
+.sidebar a:hover,
 .sidebar button:hover,
 .sidebar button.selected {
-  background: #057aa7;
+  background: var(--tint);
+  color: var(--accent);
 }
 .admin-content {
   padding: 42px;
@@ -286,17 +290,8 @@ $blue: #009ed0;
   }
 }
 
-.workspace .action,
-.admin-content .action,
-.workspace .upload {
-  background: #08779c;
-}
-.workspace .eyebrow,
-.admin-content .eyebrow {
-  color: #08698b;
-}
 .metric {
-  border-top: 3px solid #197c9e;
+  border-top: 3px solid #bcb0f0;
 }
 .feature {
   transition:

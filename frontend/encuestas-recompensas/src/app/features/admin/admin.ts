@@ -21,6 +21,19 @@ export class Admin {
     () => this.workspace.datos().encuestas.filter((e) => e.activa).length,
   );
   readonly mensaje = signal('');
+  readonly resultados = computed(() => {
+    const { encuestas, respuestas } = this.workspace.datos();
+    const grupos = new Map<number, number[]>();
+    for (const respuesta of respuestas) {
+      const recuentos = grupos.get(respuesta.encuestaId) ?? [0, 0, 0, 0, 0, 0];
+      recuentos[respuesta.estrellas] += 1;
+      grupos.set(respuesta.encuestaId, recuentos);
+    }
+    return encuestas.map((encuesta) => {
+      const recuentos = grupos.get(encuesta.id) ?? [0, 0, 0, 0, 0, 0];
+      return { encuesta, recuentos, total: recuentos.reduce((sum, count) => sum + count, 0) };
+    });
+  });
   tab: Tab = 'resumen';
   readonly encuesta = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/\S/)]],

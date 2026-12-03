@@ -5,9 +5,9 @@
   justify-content: space-between;
   gap: 20px;
   padding: 24px;
-  border: 1px solid #c3dce9;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #eaf5fa;
+  background: var(--tint);
 }
 .daily-banner h2 {
   margin: 0;
@@ -18,7 +18,7 @@
 .daily-banner progress {
   width: min(100%, 22rem);
   height: 0.8rem;
-  accent-color: #176f96;
+  accent-color: var(--accent);
 }
 /* En pantallas estrechas, el botón de encuestas queda debajo de la barra de progreso. */
 @media (max-width: 550px) {

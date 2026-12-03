@@ -1,187 +1,98 @@
-/* Programado por Luis Andres. Controla el aspecto y la distribución de los elementos de esta pantalla. */
-.beneficios {
-  padding: 65px 24px;
-  background: #f7f9fc;
-  text-align: center;
-
-  h2 {
-    margin: 0 0 35px;
-    font-size: 2rem;
-    color: #152342;
-  }
-}
-
-.tarjetas {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.tarjeta {
-  min-width: 0;
-  padding: 28px 24px;
-  background: white;
-  border: 1px solid #e5ebf3;
-  border-radius: 18px;
-  box-shadow: 0 8px 25px rgba(15, 35, 70, 0.06);
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-
-  &:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 14px 35px rgba(15, 35, 70, 0.14);
-  }
-
-  .icono {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 150px;
-    margin-bottom: 22px;
-    overflow: hidden;
-    border-radius: 12px;
-    background: #08172e;
-
-    img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-  }
-
-  h3 {
-    font-size: 1.25rem;
-    color: #172849;
-    margin: 0 0 12px;
-  }
-
-  p {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: #64748b;
-    margin: 0;
-  }
-}
-
-@media (max-width: 900px) {
-  .tarjetas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .beneficios {
-    padding: 45px 16px;
-  }
-
-  .tarjetas {
-    grid-template-columns: 1fr;
-  }
-
-  .tarjeta {
-    padding: 20px;
-
-    .icono {
-      height: 170px;
-    }
-  }
-}
-
-.hero {
-  padding: 90px 24px;
-  background: linear-gradient(120deg, #112444, #075985);
-  color: white;
-  text-align: center;
-}
-.hero-content {
-  max-width: 780px;
+﻿/* Programado por Luis Andres. */
+main {
+  max-width: 1240px;
   margin: auto;
+  padding: clamp(20px, 4vw, 48px) 24px 64px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding: clamp(28px, 6vw, 76px);
+  background: #e7e4ff;
+  border-radius: 30px;
 }
 .hero h1 {
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  line-height: 1.15;
-  margin: 22px 0;
+  max-width: 12ch;
+  margin: 0;
+  font-size: clamp(2.5rem, 5.4vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.07em;
 }
 .hero p {
-  font-size: 1.15rem;
-  line-height: 1.7;
-  color: #dceeff;
-}
-.etiqueta {
-  display: inline-block;
-  background: #ffffff1c;
-  padding: 9px 18px;
-  border-radius: 99px;
+  max-width: 38ch;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.65;
 }
 .botones {
   display: flex;
-  justify-content: center;
-  gap: 14px;
   flex-wrap: wrap;
+  gap: 12px;
   margin-top: 28px;
 }
 .btn {
-  padding: 13px 24px;
+  padding: 13px 18px;
   border-radius: 10px;
   font-weight: 700;
 }
-.btn.principal {
-  background: #00b8e4;
-  color: #07213a;
-}
-.btn.secundario {
-  border: 1px solid #b8d8f0;
+.principal {
   color: white;
+  background: var(--accent);
 }
-.tarjeta .icono {
-  height: 132px;
+.secundario {
+  color: var(--ink);
+  background: white;
 }
-.tarjeta .icono img {
-  object-fit: contain;
-  max-width: 220px;
+.hero-art {
+  position: relative;
+  display: grid;
+  min-height: 260px;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f8f6ff 0 52%, transparent 53%);
 }
+.hero-sheet, .hero-gift {
+  display: grid;
+  place-items: center;
+  border-radius: 26px;
+  box-shadow: 0 18px 34px #34277126;
+}
+.hero-sheet {
+  width: 58%;
+  aspect-ratio: 4 / 5;
+  color: var(--accent);
+  background: white;
+  transform: rotate(-12deg);
+}
+.hero-sheet .ui-icon { width: 56%; height: auto; }
+.hero-gift {
+  position: absolute;
+  right: 7%;
+  bottom: 8%;
+  width: 32%;
+  aspect-ratio: 1;
+  color: #242248;
+  background: #d7ed9f;
+  transform: rotate(12deg);
+}
+.hero-gift .ui-icon { width: 58%; height: auto; }
+.beneficios { margin-top: 48px; }
+.beneficios h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.tarjetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .tarjeta {
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
+  padding: 24px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
 }
-.tarjeta:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 26px rgba(0, 170, 255, 0.16);
-}
-.tarjeta:focus-visible {
-  outline: 3px solid #00aacc;
-  outline-offset: 4px;
-}
-.tarjeta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-}
-.tarjeta .icono {
-  width: 100%;
-  background: #10213d;
-}
-.tarjeta .icono img {
-  max-width: 240px;
-  object-fit: contain;
-}
-.tarjeta:focus-visible {
-  outline: 3px solid #00b8e4;
-  outline-offset: 4px;
-}
-.hero {
-  background:
-    radial-gradient(circle at 80% 20%, #087eaa 0%, transparent 38%),
-    linear-gradient(120deg, #0d1c37, #154b76);
+.tarjeta:hover { border-color: var(--accent); }
+.tarjeta h3 { margin: 16px 0 6px; }
+.tarjeta p { margin: 0; color: var(--muted); line-height: 1.55; }
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-art { display: none; }
+  .tarjetas { grid-template-columns: 1fr; }
 }

@@ -4,8 +4,6 @@
   <!-- La primera sección presenta la aplicación y ofrece el acceso al registro. -->
   <section class="hero">
     <div class="hero-content">
-      <span class="etiqueta">Bienvenido a Encuestados</span>
-
       <h1>Tu opinión merece una recompensa</h1>
 
       <p>
@@ -18,6 +16,10 @@
         <a routerLink="/login" class="btn secundario"> Ya tengo cuenta </a>
       </div>
     </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-sheet"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#survey" /></svg></div>
+      <div class="hero-gift"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#gift" /></svg></div>
+    </div>
   </section>
 
   <section class="beneficios">
@@ -26,13 +28,8 @@
     <div class="tarjetas">
       <!-- TARJETA 1: REGISTRO -->
       <a class="tarjeta" routerLink="/registro">
-        <div class="icono">
-          <img
-            width="240"
-            height="132"
-            ngSrc="/images/icono-registro.png"
-            alt="Icono de registro"
-          />
+        <div class="icon-tile">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#person" /></svg>
         </div>
         <h3>1. Regístrate</h3>
         <p>Crea tu cuenta y completa tu perfil.</p>
@@ -40,13 +37,8 @@
 
       <!-- TARJETA 2: PARTICIPAR -->
       <a class="tarjeta" routerLink="/encuestas">
-        <div class="icono">
-          <img
-            width="240"
-            height="132"
-            ngSrc="/images/icono-participar.png"
-            alt="Icono de participación"
-          />
+        <div class="icon-tile">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#survey" /></svg>
         </div>
         <h3>2. Participa</h3>
         <p>Responde encuestas y comparte tus valoraciones.</p>
@@ -54,13 +46,8 @@
 
       <!-- TARJETA 3: RECOMPENSAS -->
       <a class="tarjeta" routerLink="/recompensas">
-        <div class="icono">
-          <img
-            width="240"
-            height="132"
-            ngSrc="/images/icono-recompensas.png"
-            alt="Icono de recompensas"
-          />
+        <div class="icon-tile">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#gift" /></svg>
         </div>
         <h3>3. Consigue recompensas</h3>
         <p>Consulta tu saldo y canjéalo por productos o descuentos.</p>

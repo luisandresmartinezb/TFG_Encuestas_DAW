@@ -1,6 +1,6 @@
 // Programado por Luis Andres.
 // Abre una encuesta, recoge las valoraciones y muestra el resultado que confirma el servidor.
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormArray, FormControl, Validators } from '@angular/forms';
 import { WorkspaceService, EncuestaDto } from '../../core/workspace.service';
 @Component({
@@ -13,6 +13,13 @@ export class Encuestas {
   readonly workspace = inject(WorkspaceService);
   readonly seleccionada = signal<EncuestaDto | null>(null);
   readonly mensaje = signal('');
+  readonly busqueda = signal('');
+  readonly encuestasFiltradas = computed(() => {
+    const texto = this.busqueda().trim().toLocaleLowerCase('es');
+    return this.workspace.datos().encuestas.filter(({ titulo, descripcion }) =>
+      (titulo + ' ' + descripcion).toLocaleLowerCase('es').includes(texto),
+    );
+  });
   readonly estrellas = new FormControl(-1, {
     nonNullable: true,
     validators: [Validators.min(0), Validators.max(5)],
