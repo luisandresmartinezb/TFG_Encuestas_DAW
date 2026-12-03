@@ -1,4 +1,6 @@
-﻿import { Component, effect, inject, signal } from '@angular/core';
+// Programado por Luis Andres.
+// Prepara la foto elegida y envía los cambios del perfil al pulsar Guardar.
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';

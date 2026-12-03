@@ -1,4 +1,6 @@
-﻿import { Component, inject } from '@angular/core';
+// Programado por Luis Andres.
+// Comprueba los campos y las contraseñas antes de pedir a la API que cree la cuenta.
+import { Component, inject } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormBuilder,

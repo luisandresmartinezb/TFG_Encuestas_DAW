@@ -1,4 +1,6 @@
-﻿import { provideHttpClient } from '@angular/common/http';
+// Programado por Luis Andres.
+// Comprueba la sesión y el envío de valoraciones a la API mediante respuestas simuladas.
+import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';

@@ -1,4 +1,6 @@
-﻿import { Component, computed, inject, signal } from '@angular/core';
+// Programado por Luis Andres.
+// Gestiona la navegación por pestañas y el envío de los formularios del administrador.
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';

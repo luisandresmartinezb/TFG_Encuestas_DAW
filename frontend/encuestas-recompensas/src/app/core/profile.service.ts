@@ -1,4 +1,6 @@
-﻿import { computed, effect, inject, Injectable, signal } from '@angular/core';
+// Programado por Luis Andres.
+// Carga y guarda el perfil de la cuenta activa mediante la API.
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { AuthService } from './auth.service';
 import { ApiService } from './api.service';
 import type { PerfilDto } from './workspace.service';

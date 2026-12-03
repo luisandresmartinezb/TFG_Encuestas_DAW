@@ -1,4 +1,6 @@
-﻿import { Component, inject, signal } from '@angular/core';
+// Programado por Luis Andres.
+// Pide confirmación al usuario y envía la solicitud de canje al servidor.
+import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { WorkspaceService } from '../../core/workspace.service';
 @Component({

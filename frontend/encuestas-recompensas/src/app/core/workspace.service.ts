@@ -1,4 +1,6 @@
-﻿import { computed, effect, inject, Injectable, signal } from '@angular/core';
+// Programado por Luis Andres.
+// Mantiene los datos del panel y los actualiza después de responder, canjear o realizar cambios de administración.
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { AuthService, Rol } from './auth.service';
 import { ProfileService } from './profile.service';
 import { ApiService, apiError } from './api.service';
@@ -112,6 +114,7 @@ export class WorkspaceService {
       if (session) void this.recargar().catch((error) => this.error.set(apiError(error)));
     });
   }
+  // Solo aplicamos la carga más reciente si varias peticiones coinciden.
   private async recargar(): Promise<void> {
     const revision = ++this.revision;
     const state = await this.api.get<Estado>('/workspace');

@@ -1,3 +1,5 @@
+# Programado por Luis Andres.
+# Node compila Angular. Nginx sirve los archivos que salen de la compilación.
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package*.json ./

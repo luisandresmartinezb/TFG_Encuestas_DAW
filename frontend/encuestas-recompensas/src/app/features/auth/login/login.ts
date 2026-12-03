@@ -1,4 +1,6 @@
-﻿import { Component, inject } from '@angular/core';
+// Programado por Luis Andres.
+// Valida el formulario y pide a la API que compruebe el correo y la contraseña.
+import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { apiError } from '../../../core/api.service';

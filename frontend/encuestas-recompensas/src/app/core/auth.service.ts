@@ -1,4 +1,6 @@
-﻿import { Injectable, signal, computed, inject } from '@angular/core';
+// Programado por Luis Andres.
+// Recupera la sesión del servidor y gestiona el registro, el inicio de sesión y la salida.
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from './api.service';
 
@@ -15,6 +17,7 @@ export class AuthService {
   private readonly estado = signal<Sesion | null>(null);
   readonly usuario = this.estado.asReadonly();
   readonly autenticado = computed(() => this.estado() !== null);
+  // Las rutas protegidas esperan esta consulta para recuperar la sesión al recargar.
   readonly listo = this.api.get<Sesion>('/auth/me').then(
     (session) => this.estado.set(session),
     () => undefined,

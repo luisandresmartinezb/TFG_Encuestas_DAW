@@ -1,3 +1,5 @@
+# Programado por Luis Andres.
+# Docker levanta la base de datos, la API y la web. El volumen conserva los datos al reiniciar.
 services:
   mongo:
     image: mongo:8.0
@@ -5,6 +7,7 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: encuestados
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Define MONGO_PASSWORD en .env}
+    # MongoDB se abre solo en el propio servidor. Compass lo alcanza mediante el túnel SSH.
     ports:
       - "127.0.0.1:${MONGO_PORT:-27017}:27017"
     volumes:

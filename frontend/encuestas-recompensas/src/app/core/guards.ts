@@ -1,4 +1,6 @@
-﻿import { inject } from '@angular/core';
+// Programado por Luis Andres.
+// Comprueba la sesión y el rol antes de abrir pantallas protegidas.
+import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 

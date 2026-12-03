@@ -1,4 +1,6 @@
-﻿import { provideHttpClient } from '@angular/common/http';
+// Programado por Luis Andres.
+// Comprueba que el componente puede crearse con la configuración que necesita.
+import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

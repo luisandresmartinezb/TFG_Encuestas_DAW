@@ -1,3 +1,5 @@
+# Programado por Luis Andres.
+# Instala las dependencias y ejecuta la API con un usuario sin privilegios.
 FROM node:24-bookworm-slim
 WORKDIR /app
 COPY package*.json ./

@@ -1,3 +1,5 @@
+// Programado por Luis Andres.
+// API de Encuestados. Recibe las peticiones de Angular y guarda los datos en MongoDB.
 import express from 'express';
 import { MongoClient } from 'mongodb';
 import { createHash, randomBytes, randomUUID, scrypt as derive, timingSafeEqual } from 'node:crypto';
@@ -8,6 +10,7 @@ import { seedDemo } from './seed.js';
 const scrypt = promisify(derive);
 const goal = Number(process.env.REWARD_GOAL ?? 8);
 if (![8, 10].includes(goal)) throw new Error('REWARD_GOAL debe ser 8 o 10.');
+// Abrimos la conexión una vez. Todas las rutas usan las mismas colecciones.
 const client = new MongoClient(process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017');
 await client.connect();
 const db = client.db(process.env.MONGODB_DB ?? 'encuestados');
@@ -15,6 +18,7 @@ const users = db.collection('users');
 const sessions = db.collection('sessions');
 const surveys = db.collection('surveys');
 const rewards = db.collection('rewards');
+// El índice del correo impide duplicar cuentas. El índice de sesiones retira las que ya han caducado.
 await users.createIndex({ email: 1 }, { unique: true });
 await sessions.createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
 await surveys.createIndex({ id: 1 }, { unique: true });
@@ -59,6 +63,7 @@ function flag(value) {
   if (typeof value !== 'boolean') throw failure(400, 'Estado no válido.');
   return value;
 }
+// Guardamos una huella con una sal aleatoria. Al iniciar sesión calculamos de nuevo la huella y la comparamos.
 async function passwordHash(password, salt = randomBytes(16).toString('hex')) {
   return salt + ':' + (await scrypt(password, salt, 64)).toString('hex');
 }
@@ -77,6 +82,7 @@ function sessionKey(req) {
   const token = /(?:^|;\s*)encuestados=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
   return token ? digest(token) : null;
 }
+// La cookie identifica la sesión. MongoDB guarda su huella y la fecha de caducidad.
 async function createSession(req, res, user) {
   const token = randomBytes(32).toString('hex');
   const previous = sessionKey(req);
@@ -84,6 +90,7 @@ async function createSession(req, res, user) {
   await sessions.insertOne({ _id: digest(token), user: user._id, expires: new Date(Date.now() + lifetime) });
   res.cookie('encuestados', token, { ...cookie, maxAge: lifetime }).json(sessionDto(user));
 }
+// Antes de dar acceso, buscamos la sesión y comprobamos que la cuenta sigue activa.
 async function signedIn(req, res, next) {
   const id = sessionKey(req);
   const session = id && await sessions.findOne({ _id: id, expires: { $gt: new Date() } });
@@ -154,6 +161,7 @@ app.patch('/api/me/profile', async (req, res) => {
   await users.updateOne({ _id: req.user._id }, { $set: update });
   res.json(profileDto({ ...req.user, ...update }));
 });
+// El administrador recibe los datos de gestión. Cada usuario recibe sus propias respuestas y canjes.
 app.get('/api/workspace', async (req, res) => {
   const u = req.user;
   const admin = u.rol === 'ADMIN';
@@ -169,6 +177,7 @@ app.get('/api/workspace', async (req, res) => {
     cheques: admin ? accounts.flatMap((a) => a.cheques) : u.cheques,
   });
 });
+// La revisión evita que dos peticiones gasten el mismo saldo o premien dos veces una encuesta. Si cambia, se vuelve a leer la cuenta.
 async function updateWallet(userId, update) {
   for (let attempt = 0; attempt < 8; attempt++) {
     const user = await users.findOne({ _id: userId, rol: 'USER', activo: true });
@@ -182,6 +191,7 @@ async function updateWallet(userId, update) {
   }
   throw failure(409, 'Hay otra operación en curso. Inténtalo de nuevo.');
 }
+// Validamos las estrellas y guardamos la respuesta, el saldo y el progreso juntos.
 app.post('/api/surveys/:id/responses', role('USER'), async (req, res) => {
   const id = Number(req.params.id);
   const survey = await surveys.findOne({ id, activa: true });
@@ -206,6 +216,7 @@ app.post('/api/surveys/:id/responses', role('USER'), async (req, res) => {
   });
   res.status(201).json(respuesta);
 });
+// El canje descuenta el precio y queda pendiente hasta que un administrador confirme la entrega.
 app.post('/api/rewards/:id/redemptions', role('USER'), async (req, res) => {
   const reward = await rewards.findOne({ id: Number(req.params.id), activo: true });
   if (!reward) throw failure(404, 'La recompensa no está disponible.');
@@ -220,6 +231,7 @@ app.post('/api/rewards/:id/redemptions', role('USER'), async (req, res) => {
   });
   res.status(201).json(canje);
 });
+// Todas las rutas de este apartado requieren el rol de administrador.
 app.use('/api/admin', role('ADMIN'));
 async function nextId(key) {
   const counter = await db.collection('counters').findOneAndUpdate(

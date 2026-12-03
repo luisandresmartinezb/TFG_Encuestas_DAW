@@ -1,4 +1,6 @@
-﻿import { Component, inject, signal } from '@angular/core';
+// Programado por Luis Andres.
+// Abre una encuesta, recoge las valoraciones y muestra el resultado que confirma el servidor.
+import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormArray, FormControl, Validators } from '@angular/forms';
 import { WorkspaceService, EncuestaDto } from '../../core/workspace.service';
 @Component({

@@ -1,4 +1,6 @@
-﻿<main class="workspace">
+<!-- Programado por Luis Andres.
+     Este HTML se ha realizado así: Se alternan dos vistas. El listado permite elegir una encuesta y el formulario recoge las estrellas y el comentario. -->
+<main class="workspace">
   <header class="section-head">
     <div>
       <span class="eyebrow">PARTICIPA Y SUMA</span>
@@ -9,6 +11,7 @@
   </header>
   <p role="status">{{ mensaje() }}</p>
   <p role="alert" class="error">{{ workspace.error() }}</p>
+  <!-- Angular muestra el formulario solo después de elegir una encuesta. -->
   @if (seleccionada(); as e) {
     <section class="profile-card" aria-labelledby="survey-title">
       <h2 id="survey-title" tabindex="-1">{{ e.titulo }}</h2>
@@ -34,6 +37,7 @@
             }
           </fieldset>
         }
+        <!-- La valoración general es la que usa el servidor para calcular la recompensa. -->
         <fieldset class="rating">
           <legend>Valoración general</legend>
           @for (n of [0, 1, 2, 3, 4, 5]; track n) {

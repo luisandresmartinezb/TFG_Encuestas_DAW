@@ -1,3 +1,5 @@
+// Programado por Luis Andres.
+// Asocia cada dirección con su pantalla y aplica las comprobaciones de acceso.
 import { Routes } from '@angular/router';
 
 // Guards para proteger las rutas

@@ -1,9 +1,12 @@
+// Programado por Luis Andres.
+// Prepara encuestas y recompensas de ejemplo para la presentación.
 const topics = [
   'Hábitos digitales', 'Experiencia de compra', 'Ocio y cultura', 'Movilidad',
   'Servicios digitales', 'Deporte', 'Bibliotecas', 'Comercio local',
   'Espacios verdes', 'Formación', 'Atención al cliente', 'Envíos',
 ];
 
+// Los datos que ya existen se conservan al reiniciar el servidor.
 export async function seedDemo(db) {
   const surveys = db.collection('surveys');
   const rewards = db.collection('rewards');

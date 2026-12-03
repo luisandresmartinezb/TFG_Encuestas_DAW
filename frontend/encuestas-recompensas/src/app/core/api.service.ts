@@ -1,4 +1,6 @@
-﻿import { inject, Injectable } from '@angular/core';
+// Programado por Luis Andres.
+// Centraliza las llamadas HTTP y convierte los errores de la API en mensajes que puede leer el usuario.
+import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 

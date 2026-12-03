@@ -1,3 +1,5 @@
+// Programado por Luis Andres.
+// Componente de la portada pública de Encuestados.
 import { NgOptimizedImage } from '@angular/common';
 
 import { Component } from '@angular/core';

@@ -1,3 +1,5 @@
+// Programado por Luis Andres.
+// Conecta los enlaces de navegación con la sesión y el perfil actuales.
 import { NgOptimizedImage } from '@angular/common';
 import { ProfileService } from '../../../app/core/profile.service';
 import { Component, inject } from '@angular/core';

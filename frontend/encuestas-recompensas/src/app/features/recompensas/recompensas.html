@@ -1,4 +1,6 @@
-﻿<main class="workspace">
+<!-- Programado por Luis Andres.
+     Este HTML se ha realizado así: El catálogo muestra el precio de cada recompensa. Antes de gastar saldo, el usuario confirma el canje. -->
+<main class="workspace">
   <header class="section-head">
     <div>
       <span class="eyebrow">TU ESFUERZO TIENE PREMIO</span>
@@ -22,6 +24,7 @@
           @if (workspace.puntos() < p.puntos) {
             <p>Te faltan {{ workspace.euros(p.puntos - workspace.puntos()) }}.</p>
           }
+          <!-- Elegir una recompensa abre la confirmación. El saldo se descuenta al confirmar. -->
           @if (pendiente() === p.id) {
             <div class="confirm-box">
               <p>¿Confirmas gastar {{ workspace.euros(p.puntos) }} en esta recompensa?</p>

@@ -1,3 +1,5 @@
+// Programado por Luis Andres.
+// Comprueba que cada valoración concede el importe correcto y que el contador se reinicia al llegar a la meta.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { calculateReward } from './rewards.js';

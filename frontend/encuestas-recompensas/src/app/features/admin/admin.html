@@ -1,4 +1,6 @@
-﻿<main class="admin-layout">
+<!-- Programado por Luis Andres.
+     Este HTML se ha realizado así: Las pestañas permiten consultar cuentas, publicar encuestas, gestionar recompensas y revisar las respuestas. -->
+<main class="admin-layout">
   <aside class="sidebar">
     <div class="sidebar-title">Administración</div>
     <p>Encuestados</p>
@@ -65,6 +67,7 @@
         ><button class="feature" (click)="cambiar('recompensas')">Gestionar cheques →</button>
       </div>
     }
+    <!-- Cada pestaña muestra únicamente las herramientas de un apartado. -->
     @if (tab === 'usuarios') {
       <span class="eyebrow">PARTICIPANTES</span>
       <h1>Gestión de usuarios</h1>
