@@ -4,9 +4,8 @@
   <!-- Las cifras y la barra de progreso se actualizan con los datos que devuelve el servidor. -->
   <header class="welcome">
     <div>
-      <span class="eyebrow">TU ESPACIO PERSONAL</span>
-      <h1>¡Hola, {{ workspace.datos().perfil.nombre }}!</h1>
-      <p>Cada opinión cuenta. Sigue avanzando hacia tu próxima recompensa.</p>
+      <h1>Mi panel</h1>
+      <p>Resumen de participación de {{ workspace.datos().perfil.nombre }}</p>
     </div>
     <a routerLink="/perfil" class="action">Editar perfil →</a>
   </header>
@@ -37,7 +36,7 @@
     </div>
     <a routerLink="/encuestas" class="action">Ver encuestas</a>
   </div>
-  <h2>¿Qué quieres hacer hoy?</h2>
+  <h2>Accesos rápidos</h2>
   <section class="feature-grid">
     <a routerLink="/encuestas" class="feature"
       ><span class="icon-tile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#survey" /></svg></span>
@@ -64,7 +63,7 @@
         ><span class="pill">{{ workspace.euros(r.puntos) }}</span>
       </div>
     } @empty {
-      <p>Todavía no has respondido encuestas. ¡Empieza con la primera!</p>
+      <p>Todavía no has respondido ninguna encuesta.</p>
     }
   </div>
 </main>

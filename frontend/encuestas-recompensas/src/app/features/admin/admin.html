@@ -45,7 +45,6 @@
   </aside>
   <section class="admin-content">
     @if (tab === 'resumen') {
-      <span class="eyebrow">VISTA GENERAL</span>
       <h1>Panel de administración</h1>
       <p>Encuestas, participantes y recompensas en un solo lugar.</p>
       <div class="metrics">
@@ -69,7 +68,6 @@
     }
     <!-- Cada pestaña muestra únicamente las herramientas de un apartado. -->
     @if (tab === 'usuarios') {
-      <span class="eyebrow">PARTICIPANTES</span>
       <h1>Gestión de usuarios</h1>
       <p>Activa o suspende cuentas y asigna permisos de administración.</p>
       <div class="data-card">
@@ -127,7 +125,6 @@
       </div>
     }
     @if (tab === 'encuestas') {
-      <span class="eyebrow">ESCUCHA A TU COMUNIDAD</span>
       <h1>Gestión de encuestas</h1>
       <form class="editor-card" [formGroup]="encuesta" (ngSubmit)="crearEncuesta()">
         <h2>Nueva encuesta</h2>
@@ -185,7 +182,6 @@
       </div>
     }
     @if (tab === 'recompensas') {
-      <span class="eyebrow">RECONOCE LA PARTICIPACIÓN</span>
       <h1>Recompensas y cheques</h1>
       <form class="editor-card" [formGroup]="premio" (ngSubmit)="crearPremio()">
         <h2>Nueva recompensa</h2>
@@ -265,7 +261,6 @@
       </div>
     }
     @if (tab === 'estadisticas') {
-      <span class="eyebrow">LA OPINIÓN EN DATOS</span>
       <h1>Resultados</h1>
       <div class="metrics">
         <article class="metric">

@@ -10,15 +10,16 @@ main {
   align-items: center;
   gap: 32px;
   padding: clamp(28px, 6vw, 76px);
-  background: #e7e4ff;
-  border-radius: 30px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: 18px;
 }
 .hero h1 {
-  max-width: 12ch;
+  max-width: 20ch;
   margin: 0;
-  font-size: clamp(2.5rem, 5.4vw, 5rem);
-  line-height: 1;
-  letter-spacing: -0.07em;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
 }
 .hero p {
   max-width: 38ch;
@@ -51,20 +52,20 @@ main {
   min-height: 260px;
   place-items: center;
   border-radius: 50%;
-  background: radial-gradient(circle, #f8f6ff 0 52%, transparent 53%);
+  background: radial-gradient(circle, #f5f8fb 0 52%, transparent 53%);
 }
 .hero-sheet, .hero-gift {
   display: grid;
   place-items: center;
-  border-radius: 26px;
-  box-shadow: 0 18px 34px #34277126;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 20px #15253b12;
 }
 .hero-sheet {
   width: 58%;
   aspect-ratio: 4 / 5;
   color: var(--accent);
   background: white;
-  transform: rotate(-12deg);
 }
 .hero-sheet .ui-icon { width: 56%; height: auto; }
 .hero-gift {
@@ -73,9 +74,8 @@ main {
   bottom: 8%;
   width: 32%;
   aspect-ratio: 1;
-  color: #242248;
-  background: #d7ed9f;
-  transform: rotate(12deg);
+  color: var(--accent);
+  background: #dce7f1;
 }
 .hero-gift .ui-icon { width: 58%; height: auto; }
 .beneficios { margin-top: 48px; }

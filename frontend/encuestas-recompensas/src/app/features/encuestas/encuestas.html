@@ -3,9 +3,8 @@
 <main class="workspace">
   <header class="section-head">
     <div>
-      <span class="eyebrow">PARTICIPA Y SUMA</span>
       <h1>Mis encuestas</h1>
-      <p>Tu opinión cuenta. Responde y consulta tu progreso.</p>
+      <p>Consulta las encuestas disponibles y las que ya has completado.</p>
     </div>
     <span class="pill">{{ workspace.disponibles() }} pendientes</span>
   </header>
@@ -57,7 +56,7 @@
             [formControl]="comentario"
             rows="4"
             maxlength="1000"
-            placeholder="Cuéntanos qué funcionó bien y qué se podría mejorar"
+            placeholder="Indica qué aspectos del producto o servicio destacarías o mejorarías"
           ></textarea>
         </label>
         <div class="save-bar">
