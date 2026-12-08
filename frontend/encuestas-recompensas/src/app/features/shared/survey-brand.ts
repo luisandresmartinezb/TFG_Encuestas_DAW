@@ -8,6 +8,28 @@ const iconosMarca = new Map([
   ['cinesa', 'cinesa'],
 ]);
 
+const temas = new Map([
+  ['habitos digitales', { nombre: 'Tecnología', icono: 'screen' }],
+  ['experiencia de compra', { nombre: 'Compras', icono: 'shopping' }],
+  ['ocio y cultura', { nombre: 'Ocio y cultura', icono: 'culture' }],
+  ['movilidad', { nombre: 'Transporte', icono: 'transport' }],
+  ['servicios digitales', { nombre: 'Servicios digitales', icono: 'screen' }],
+  ['deporte', { nombre: 'Deporte', icono: 'sport' }],
+  ['bibliotecas', { nombre: 'Lectura', icono: 'book' }],
+  ['comercio local', { nombre: 'Comercio local', icono: 'store' }],
+  ['espacios verdes', { nombre: 'Medio ambiente', icono: 'leaf' }],
+  ['formacion', { nombre: 'Educación', icono: 'book' }],
+  ['atencion al cliente', { nombre: 'Atención al cliente', icono: 'brand' }],
+  ['envios', { nombre: 'Envíos', icono: 'parcel' }],
+]);
+
+function normalizar(texto: string): string {
+  return texto.trim().toLowerCase().normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/['’]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
 @Component({
   selector: 'app-survey-brand',
   template: `
@@ -17,11 +39,11 @@ const iconosMarca = new Map([
       } @else {
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <use href="/images/interface-icons.svg#survey" />
+          <use [attr.href]="'/images/interface-icons.svg#' + tema().icono" />
         </svg>
       }
     </span>
-    <span>{{ marca() || 'Marca no indicada' }}</span>
+    <span>{{ marca()?.trim() || tema().nombre }}</span>
   `,
   styles: `
     :host {
@@ -47,12 +69,12 @@ const iconosMarca = new Map([
 })
 export class SurveyBrand {
   readonly marca = input<string>();
+  readonly titulo = input.required<string>();
+  readonly tema = computed(() =>
+    temas.get(normalizar(this.titulo())) ?? { nombre: 'Encuesta general', icono: 'survey' },
+  );
   readonly icono = computed(() => {
-    const clave = this.marca()?.trim().toLowerCase().normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .replace(/['’]/g, '')
-      .replace(/\s+/g, ' ');
-    const archivo = clave && iconosMarca.get(clave);
+    const archivo = iconosMarca.get(normalizar(this.marca() ?? ''));
     return archivo ? '/images/marcas/' + archivo + '.png' : null;
   });
 }

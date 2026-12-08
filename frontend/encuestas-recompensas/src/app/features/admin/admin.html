@@ -157,7 +157,7 @@
           <div class="data-row">
             <div>
               <strong>{{ e.titulo }}</strong>
-              <app-survey-brand [marca]="e.marca" />
+              <app-survey-brand [marca]="e.marca" [titulo]="e.titulo" />
               @if (e.descripcion) {
                 <p>{{ e.descripcion }}</p>
               }

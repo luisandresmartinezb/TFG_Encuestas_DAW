@@ -14,7 +14,7 @@
   @if (seleccionada(); as e) {
     <section class="profile-card" aria-labelledby="survey-title">
       <h2 id="survey-title" tabindex="-1">{{ e.titulo }}</h2>
-      <app-survey-brand [marca]="e.marca" />
+      <app-survey-brand [marca]="e.marca" [titulo]="e.titulo" />
       <p>{{ e.descripcion }}</p>
       <p>Valora cada pregunta de 0 (muy insatisfecho) a 5 (muy satisfecho).</p>
       <form (ngSubmit)="enviar()">
@@ -76,7 +76,7 @@
     <div class="feature-grid">
       @for (e of encuestasFiltradas(); track e.id) {
         <article class="feature">
-          <app-survey-brand [marca]="e.marca" />
+          <app-survey-brand [marca]="e.marca" [titulo]="e.titulo" />
           <h2>{{ e.titulo }}</h2>
           <span class="pill">{{ e.preguntas.length }} preguntas</span>
           <p>{{ e.descripcion }}</p>
