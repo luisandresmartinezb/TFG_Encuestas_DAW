@@ -87,6 +87,17 @@
             ></textarea>
           </label>
         </div>
+        <fieldset>
+          <legend>Disponibilidad de la encuesta</legend>
+          <div class="form-grid">
+            <label>Primer día <input type="date" formControlName="apertura" /></label>
+            <label>Último día <input type="date" formControlName="cierre" /></label>
+          </div>
+          <p>
+            Fechas en hora de Madrid. Si omites el primer día, se abre al publicar. Si omites el
+            último, seguirá abierta hasta que la pauses.
+          </p>
+        </fieldset>
         <p id="questions-help">
           Puedes elegir cualquier marca o producto, como un menú de McDonald’s, y preguntar por su
           sabor, precio o presentación. Escribe una pregunta por línea: de 1 a 10 preguntas, máximo
@@ -95,7 +106,9 @@
         @if (encuesta.touched && encuesta.invalid) {
           <p class="error">Completa el título y las preguntas.</p>
         }
-        <button class="action" type="submit">Publicar encuesta</button>
+        <button class="action" type="submit" [disabled]="workspace.ocupado()">
+          Guardar encuesta
+        </button>
       </form>
       <h2>Listado de encuestas</h2>
       <div class="data-card">
@@ -109,8 +122,14 @@
               }
               <p>
                 {{ e.preguntas.length }} preguntas ·
-                {{ e.activa ? 'Activa' : 'Pausada' }}
+                {{ estados[e.estado ?? (e.activa ? 'abierta' : 'pausada')] }}
               </p>
+              @if (e.apertura) {
+                <p>Primer día: {{ e.apertura | date: 'dd/MM/yyyy' }}</p>
+              }
+              @if (e.cierre) {
+                <p>Último día: {{ e.cierre | date: 'dd/MM/yyyy' }}</p>
+              }
             </div>
             <button
               class="action"

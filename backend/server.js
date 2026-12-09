@@ -4,7 +4,8 @@ import express from 'express';
 import { MongoClient } from 'mongodb';
 import { createHash, randomBytes, randomUUID, scrypt as derive, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { calculateReward } from './rewards.js';
+import { SURVEY_CREDIT } from './rewards.js';
+import { diaEnMadrid, estadoEncuesta, fechaValida, filtroEncuestasAbiertas } from './surveys.js';
 import { seedDemo } from './seed.js';
 
 const scrypt = promisify(derive);
@@ -177,13 +178,15 @@ app.patch('/api/me/profile', async (req, res) => {
 app.get('/api/workspace', async (req, res) => {
   const u = req.user;
   const admin = u.rol === 'ADMIN';
+  const dia = diaEnMadrid();
   const [encuestas, premios, accounts] = await Promise.all([
-    surveys.find(admin ? {} : { activa: true }, { projection: { _id: 0 } }).sort({ id: 1 }).toArray(),
+    surveys.find(admin ? {} : filtroEncuestasAbiertas(dia), { projection: { _id: 0 } }).sort({ id: 1 }).toArray(),
     rewards.find(admin ? {} : { activo: true }, { projection: { _id: 0 } }).sort({ id: 1 }).toArray(),
     admin ? users.find({}, { projection: { nombre: 1, email: 1, rol: 1, activo: 1, respuestas: 1, cheques: 1 } }).toArray() : [],
   ]);
   res.json({
-    encuestas, premios, saldo: u.saldo, progreso: u.progreso, meta: goal,
+    encuestas: encuestas.map((encuesta) => ({ ...encuesta, estado: estadoEncuesta(encuesta, dia) })),
+    premios, saldo: u.saldo, progreso: u.progreso, meta: goal, recompensaEncuesta: SURVEY_CREDIT,
     usuarios: accounts.map(({ nombre, email, rol, activo }) => ({ nombre, correo: email, rol, activo })),
     respuestas: admin ? accounts.flatMap((a) => a.respuestas) : u.respuestas,
     cheques: admin ? accounts.flatMap((a) => a.cheques) : u.cheques,
@@ -203,10 +206,10 @@ async function updateWallet(userId, update) {
   }
   throw failure(409, 'Hay otra operación en curso. Inténtalo de nuevo.');
 }
-// Validamos las estrellas y guardamos la respuesta, el saldo y el progreso juntos.
+// Validamos las estrellas y guardamos la respuesta y el abono en una sola operación.
 app.post('/api/surveys/:id/responses', role('USER'), async (req, res) => {
   const id = Number(req.params.id);
-  const survey = await surveys.findOne({ id, activa: true });
+  const survey = await surveys.findOne({ id, ...filtroEncuestasAbiertas(diaEnMadrid()) });
   if (!survey) throw failure(404, 'La encuesta no está disponible.');
   const { valores, estrellas } = req.body;
   integer(estrellas, 0, 5);
@@ -217,13 +220,12 @@ app.post('/api/surveys/:id/responses', role('USER'), async (req, res) => {
   valores.forEach((value) => integer(value, 0, 5));
   const respuesta = await updateWallet(req.user._id, (u) => {
     if (u.respuestas.some((r) => r.encuestaId === id)) throw failure(409, 'Ya respondiste esta encuesta.');
-    const { credit, progress } = calculateReward(estrellas, comentario, u.progreso, goal);
     const result = {
       id: randomUUID(), correo: u.email, encuestaId: id, titulo: survey.titulo,
-      valores, estrellas, comentario, puntos: credit, fecha: new Date().toISOString(),
+      valores, estrellas, comentario, puntos: SURVEY_CREDIT, fecha: new Date().toISOString(),
     };
     return {
-      result, changes: { $set: { progreso: progress }, $inc: { saldo: credit }, $push: { respuestas: result } },
+      result, changes: { $inc: { saldo: SURVEY_CREDIT }, $push: { respuestas: result } },
     };
   });
   res.status(201).json(respuesta);
@@ -252,9 +254,15 @@ async function nextId(key) {
   );
   return counter.value;
 }
-// Una encuesta nueva se publica activa y guarda cada pregunta por separado.
+// Las dos fechas son opcionales. La fecha de cierre incluye todo ese día en Madrid.
 app.post('/api/admin/surveys', async (req, res) => {
-  const { titulo, descripcion, preguntas, marca = '' } = req.body;
+  const { titulo, descripcion, preguntas, marca = '', apertura = '', cierre = '' } = req.body;
+  if ((apertura !== '' && !fechaValida(apertura)) || (cierre !== '' && !fechaValida(cierre))) {
+    throw failure(400, 'Introduce fechas válidas para la encuesta.');
+  }
+  if (apertura && cierre && apertura > cierre) {
+    throw failure(400, 'El último día debe ser igual o posterior al primero.');
+  }
   if (!Array.isArray(preguntas) || preguntas.length < 1 || preguntas.length > 10) {
     throw failure(400, 'Introduce entre 1 y 10 preguntas.');
   }
@@ -262,6 +270,8 @@ app.post('/api/admin/surveys', async (req, res) => {
     id: await nextId('surveys'), titulo: text(titulo, 120, 1),
     descripcion: text(descripcion, 500), marca: text(marca, 80),
     preguntas: preguntas.map((p) => text(p, 250, 1)), activa: true,
+    ...(apertura ? { apertura } : {}),
+    ...(cierre ? { cierre } : {}),
   };
   await surveys.insertOne({ ...survey });
   res.status(201).json(survey);

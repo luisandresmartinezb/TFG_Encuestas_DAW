@@ -12,6 +12,9 @@ export interface EncuestaDto {
   marca?: string;
   descripcion: string;
   activa: boolean;
+  apertura?: string;
+  cierre?: string;
+  estado?: 'abierta' | 'programada' | 'cerrada' | 'pausada';
   preguntas: string[];
 }
 export interface PremioDto {
@@ -64,6 +67,7 @@ interface Estado {
   saldo: number;
   progreso: number;
   meta: number;
+  recompensaEncuesta?: number;
 }
 const empty: Estado = {
   encuestas: [],
@@ -116,12 +120,19 @@ export class WorkspaceService {
 
   // Al cambiar de sesión, vaciamos los datos anteriores y volvemos a consultar el panel.
   constructor() {
-    effect(() => {
+    effect((limpiar) => {
       const session = this.auth.usuario();
       this.revision++;
       this.estado.set(empty);
       this.error.set('');
-      if (session) void this.recargar().catch((error) => this.error.set(apiError(error)));
+      if (!session) return;
+      void this.recargar().catch((error) => this.error.set(apiError(error)));
+
+      // Renovamos el catálogo aunque el usuario mantenga abierto el panel al cambiar el día.
+      const intervalo = setInterval(() => {
+        if (!this.ocupado()) void this.recargar().catch(() => undefined);
+      }, 60_000);
+      limpiar(() => clearInterval(intervalo));
     });
   }
   // Solo aplicamos la carga más reciente si varias peticiones coinciden.
@@ -162,13 +173,22 @@ export class WorkspaceService {
     return this.guardar(() => this.api.post<CanjeDto>('/rewards/' + id + '/redemptions', {}));
   }
   // Quitamos los espacios de los extremos y descartamos las líneas vacías antes de publicar.
-  agregarEncuesta(titulo: string, preguntas: string[], descripcion: string, marca = '') {
+  agregarEncuesta(
+    titulo: string,
+    preguntas: string[],
+    descripcion: string,
+    marca = '',
+    apertura = '',
+    cierre = '',
+  ) {
     return this.guardar(() =>
       this.api.post('/admin/surveys', {
         titulo,
         preguntas: preguntas.map((p) => p.trim()).filter(Boolean),
         descripcion,
         marca: marca.trim(),
+        apertura,
+        cierre,
       }),
     );
   }

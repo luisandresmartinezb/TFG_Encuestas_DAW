@@ -15,12 +15,7 @@
 .daily-banner p {
   margin-bottom: 0.75rem;
 }
-.daily-banner progress {
-  width: min(100%, 22rem);
-  height: 0.8rem;
-  accent-color: var(--accent);
-}
-/* En pantallas estrechas, el botón de encuestas queda debajo de la barra de progreso. */
+/* En pantallas estrechas, el botón queda debajo del resumen de encuestas. */
 @media (max-width: 550px) {
   .daily-banner {
     align-items: flex-start;

@@ -5,6 +5,6 @@ WORKDIR /app
 COPY package*.json ./
 # El lockfile fija las versiones. La imagen instala las dependencias necesarias para ejecutar el servicio.
 RUN npm ci --omit=dev
-COPY server.js rewards.js seed.js ./
+COPY server.js rewards.js seed.js surveys.js ./
 USER node
 CMD ["npm", "start"]

@@ -1,7 +1,6 @@
 <!-- Programado por Luis Andres.
-     Este HTML se ha realizado así: El panel reúne el saldo, las encuestas completadas y el progreso hacia el cheque de 20 euros. -->
+     El panel reúne el saldo, las encuestas completadas y la actividad del usuario. -->
 <main class="workspace">
-  <!-- Las cifras y la barra de progreso se actualizan con los datos que devuelve el servidor. -->
   <header class="welcome">
     <div>
       <h1>Mi panel</h1>
@@ -24,33 +23,64 @@
   </section>
   <div class="daily-banner">
     <div>
-      <h2>Tu próximo cheque de 20 €</h2>
-      <p>
-        {{ workspace.datos().progreso }} de {{ workspace.datos().meta }} encuestas con 4 o 5
-        estrellas y comentario.
-      </p>
-      <progress
-        [value]="workspace.datos().progreso"
-        [max]="workspace.datos().meta"
-        aria-label="Progreso hacia el cheque"
-      ></progress>
+      <h2>Encuestas disponibles</h2>
+      <p>{{ workspace.disponibles() }} pendientes de responder.</p>
+      @if (workspace.datos().recompensaEncuesta; as importe) {
+        <p>Gana {{ workspace.euros(importe) }} por cada encuesta que completes.</p>
+      }
     </div>
     <a routerLink="/encuestas" class="action">Ver encuestas</a>
   </div>
   <h2>Accesos rápidos</h2>
   <section class="feature-grid">
     <a routerLink="/encuestas" class="feature"
-      ><span class="icon-tile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#survey" /></svg></span>
+      ><span class="icon-tile"
+        ><svg
+          class="ui-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <use href="/images/interface-icons.svg#survey" /></svg
+      ></span>
       <h3>Mis encuestas</h3>
       <p>Responde preguntas con valoraciones de 0 a 5 estrellas.</p>
       <span>Ir a encuestas →</span></a
     ><a routerLink="/recompensas" class="feature"
-      ><span class="icon-tile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#gift" /></svg></span>
+      ><span class="icon-tile"
+        ><svg
+          class="ui-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <use href="/images/interface-icons.svg#gift" /></svg
+      ></span>
       <h3>Recompensas</h3>
       <p>Consulta el catálogo y el estado de tus cheques.</p>
       <span>Ver premios →</span></a
     ><a routerLink="/perfil" class="feature"
-      ><span class="icon-tile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#person" /></svg></span>
+      ><span class="icon-tile"
+        ><svg
+          class="ui-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <use href="/images/interface-icons.svg#person" /></svg
+      ></span>
       <h3>Mi perfil</h3>
       <p>Actualiza tu fotografía y tus datos personales.</p>
       <span>Editar datos →</span></a

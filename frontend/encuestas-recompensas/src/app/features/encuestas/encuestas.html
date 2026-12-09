@@ -4,7 +4,7 @@
   <header class="section-head">
     <div>
       <h1>Mis encuestas</h1>
-      <p>Consulta las encuestas disponibles y las que ya has completado.</p>
+      <p>Consulta las encuestas disponibles. Puedes ver el historial de respuestas en Mi panel.</p>
     </div>
     <span class="pill">{{ workspace.disponibles() }} pendientes</span>
   </header>
@@ -17,6 +17,9 @@
       <h2 id="survey-title" tabindex="-1">{{ e.titulo }}</h2>
       <app-survey-brand [marca]="e.marca" [titulo]="e.titulo" />
       <p>{{ e.descripcion }}</p>
+      @if (workspace.datos().recompensaEncuesta; as importe) {
+        <p>Recibirás {{ workspace.euros(importe) }} al completar esta encuesta.</p>
+      }
       <p>Valora cada pregunta de 0 (muy insatisfecho) a 5 (muy satisfecho).</p>
       <form (ngSubmit)="enviar()">
         @for (p of e.preguntas; track $index; let i = $index) {
@@ -38,7 +41,7 @@
             }
           </fieldset>
         }
-        <!-- La valoración general es la que usa el servidor para calcular la recompensa. -->
+        <!-- La valoración general se usa en los resultados de administración. -->
         <fieldset class="rating">
           <legend>Valoración general</legend>
           @for (n of [0, 1, 2, 3, 4, 5]; track n) {
@@ -81,6 +84,9 @@
           <h2>{{ e.titulo }}</h2>
           <span class="pill">{{ e.preguntas.length }} preguntas</span>
           <p>{{ e.descripcion }}</p>
+          @if (workspace.datos().recompensaEncuesta; as importe) {
+            <p>{{ workspace.euros(importe) }} por completarla</p>
+          }
 
           @if (workspace.datos().completadas.includes(e.id)) {
             <span class="pill">Completada</span>
@@ -93,19 +99,20 @@
           }
         </article>
       } @empty {
-        <p>{{ workspace.datos().encuestas.length ? 'No hay encuestas que coincidan con tu búsqueda.' : 'Todavía no hay encuestas disponibles.' }}</p>
+        <p>
+          {{
+            workspace.datos().encuestas.length
+              ? 'No hay encuestas que coincidan con tu búsqueda.'
+              : 'Todavía no hay encuestas disponibles.'
+          }}
+        </p>
       }
     </div>
   }
   <section class="reward-rules" aria-label="Cómo funcionan las recompensas">
     <h2>Cómo sumas saldo</h2>
-    <ul class="feature-grid">
-      <li>
-        <strong>4 o 5 estrellas</strong
-        ><span>20 € por cada {{ workspace.datos().meta }} encuestas con comentario.</span>
-      </li>
-      <li><strong>2 o 3 estrellas</strong><span>5 € por encuesta.</span></li>
-      <li><strong>0 o 1 estrella</strong><span>La respuesta se guarda sin añadir saldo.</span></li>
-    </ul>
+    <p>
+      Recibes el mismo importe con cualquier valoración. Puedes responder cada encuesta una vez.
+    </p>
   </section>
 </main>
