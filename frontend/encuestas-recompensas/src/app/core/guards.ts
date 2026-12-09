@@ -8,7 +8,14 @@ export const authGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   await auth.listo;
+  // Angular interpreta el UrlTree como una redirección a la página de acceso.
   return auth.autenticado() || router.createUrlTree(['/login']);
 };
-export const adminGuard: CanActivateFn = () =>
-  inject(AuthService).usuario()?.rol === 'ADMIN' || inject(Router).createUrlTree(['/dashboard']);
+export const adminGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  // Al recargar /admin, el rol llega con la misma consulta que recupera la sesión.
+  await auth.listo;
+  return auth.usuario()?.rol === 'ADMIN' || router.createUrlTree(['/dashboard']);
+};

@@ -15,6 +15,7 @@ export class Encuestas {
   readonly seleccionada = signal<EncuestaDto | null>(null);
   readonly mensaje = signal('');
   readonly busqueda = signal('');
+  // La búsqueda se actualiza al cambiar el texto o el catálogo.
   readonly encuestasFiltradas = computed(() => {
     const texto = this.busqueda().trim().toLocaleLowerCase('es');
     return this.workspace.datos().encuestas.filter(({ titulo, descripcion, marca }) =>
@@ -45,11 +46,13 @@ export class Encuestas {
         }),
       );
     this.seleccionada.set(e);
+    // Esperamos a que se muestre el formulario antes de llevar el foco a su título.
     setTimeout(() => document.getElementById('survey-title')?.focus());
   }
   cerrar(): void {
     const id = this.seleccionada()?.id;
     this.seleccionada.set(null);
+    // Al cerrar, devolvemos el foco a la tarjeta desde la que se abrió la encuesta.
     setTimeout(() => document.getElementById('survey-' + id)?.focus());
   }
   // Solo cerramos el formulario cuando el servidor confirma que se guardó la respuesta.

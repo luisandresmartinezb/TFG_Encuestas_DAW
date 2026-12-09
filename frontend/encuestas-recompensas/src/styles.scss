@@ -1,5 +1,6 @@
 /* Programado por Luis Andres. Define los estilos generales, los colores y los elementos comunes de todas las pantallas. */
 @use './app/features/shared/workspace';
+/* Variables globales de color que también usan los estilos de los componentes. */
 :root {
   color-scheme: light;
   --ink: #15253b;
@@ -166,6 +167,7 @@ button:disabled {
   }
 }
 
+/* Oculta el contenido visual y lo mantiene disponible para lectores de pantalla. */
 .sr-only {
   position: absolute;
   width: 1px;

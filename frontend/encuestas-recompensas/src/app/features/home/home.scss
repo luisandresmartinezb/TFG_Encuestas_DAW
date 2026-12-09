@@ -4,6 +4,7 @@ main {
   margin: auto;
   padding: clamp(20px, 4vw, 48px) 24px 64px;
 }
+/* La cabecera reparte el mensaje principal y la ilustración en dos columnas. */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -91,6 +92,7 @@ main {
 .tarjeta:hover { border-color: var(--accent); }
 .tarjeta h3 { margin: 16px 0 6px; }
 .tarjeta p { margin: 0; color: var(--muted); line-height: 1.55; }
+/* En móvil, la cabecera y las tarjetas pasan a una columna. */
 @media (max-width: 700px) {
   .hero { grid-template-columns: 1fr; }
   .hero-art { display: none; }

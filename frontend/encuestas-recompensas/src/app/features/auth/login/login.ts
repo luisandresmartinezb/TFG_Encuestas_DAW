@@ -19,11 +19,11 @@ interface CuentaDemo {
   styleUrl: './login.scss',
 })
 export class Login {
-  private fb = inject(FormBuilder);
-  private auth = inject(AuthService);
+  private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
   mostrar = false;
   error = '';
-  form = this.fb.nonNullable.group({
+  readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
   });
@@ -31,17 +31,20 @@ export class Login {
   readonly cuentasDemo = signal<CuentaDemo[]>([]);
 
   constructor() {
+    // Las cuentas de prueba solo se cargan en desarrollo y desde localhost.
     if (isDevMode() && ['localhost', '127.0.0.1'].includes(location.hostname)) {
       void fetch('/demo-local/credenciales.json')
-        .then((response) => response.ok ? response.json() : [])
+        .then((response) => (response.ok ? response.json() : []))
         .then((cuentas) => this.cuentasDemo.set(cuentas))
         .catch(() => undefined);
     }
   }
 
-  rellenarDemo({ email, password }: CuentaDemo): void {
-    this.error = '';
+  // Las cuentas de prueba pasan por la misma validación y la misma API que el acceso manual.
+  async entrarDemo({ email, password }: CuentaDemo): Promise<void> {
+    if (this.ocupado) return;
     this.form.setValue({ email, password });
+    await this.iniciarSesion();
   }
   // Si faltan datos, marcamos los campos. Mientras esperamos a la API, evitamos que se envíe el formulario dos veces.
   async iniciarSesion(): Promise<void> {

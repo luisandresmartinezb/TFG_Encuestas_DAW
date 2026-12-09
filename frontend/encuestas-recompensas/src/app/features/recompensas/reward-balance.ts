@@ -51,9 +51,11 @@ import { Component, computed, input } from '@angular/core';
 })
 export class RewardBalance {
   readonly titulo = input('Saldo para recompensas');
+  // Este componente recibe importes en céntimos del panel real o de la demostración.
   readonly saldo = input.required<number>();
   readonly canjeado = input.required<number>();
   private readonly formato = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+  // El gráfico circular usa el porcentaje del saldo que todavía está disponible.
   readonly porcentaje = computed(() => {
     const total = this.saldo() + this.canjeado();
     return total > 0 ? this.saldo() / total * 100 : 0;

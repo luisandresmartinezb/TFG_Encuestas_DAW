@@ -2,14 +2,10 @@
 // Asocia cada dirección con su pantalla y aplica las comprobaciones de acceso.
 import { Routes } from '@angular/router';
 
-// Guards para proteger las rutas
 import { authGuard, adminGuard } from './core/guards';
 
 export const routes: Routes = [
-  // =====================================
-  // PÁGINAS PÚBLICAS
-  // =====================================
-
+  // Páginas públicas
   {
     path: '',
     title: 'Inicio | Encuestados',
@@ -25,6 +21,7 @@ export const routes: Routes = [
   {
     path: 'ejemplo/recompensas',
     title: 'Ejemplo de canje | Encuestados',
+    // La misma vista de ejemplo usa este dato para mostrar el catálogo simulado.
     data: { recompensas: true },
     loadComponent: () => import('./features/home/public-preview').then((m) => m.PublicPreview),
   },
@@ -41,10 +38,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/registro/registro').then((m) => m.Registro),
   },
 
-  // =====================================
-  // PANEL DE USUARIO
-  // =====================================
-
+  // Panel de usuario
   {
     path: 'dashboard',
     title: 'Mi Dashboard | Encuestados',
@@ -73,10 +67,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/perfil/perfil').then((m) => m.Perfil),
   },
 
-  // =====================================
-  // PANEL DE ADMINISTRADOR
-  // =====================================
-
+  // Panel de administrador
   {
     path: 'admin',
     title: 'Administración | Encuestados',
@@ -84,10 +75,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),
   },
 
-  // =====================================
-  // RUTAS NO ENCONTRADAS
-  // =====================================
-
+  // La ruta comodín va al final porque Angular usa la primera coincidencia.
   {
     path: '**',
     redirectTo: '',

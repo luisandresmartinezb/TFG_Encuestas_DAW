@@ -34,6 +34,7 @@
   font-weight: 800;
   color: var(--accent);
 }
+/* Estos bloques proporcionan la cuadrícula de indicadores y el estilo común de las tarjetas. */
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -170,6 +171,7 @@
   font: inherit;
   min-width: 0;
 }
+/* El panel dispone el menú y la vista activa en columnas cuando hay espacio. */
 .admin-layout {
   display: grid;
   grid-template-columns: 245px minmax(0, 1fr);
@@ -231,6 +233,7 @@
   padding: 16px;
   overflow-x: auto;
 }
+/* Las tablas comparten el ancho y la alineación con el resto de datos del panel. */
 .data-card table {
   width: 100%;
   border-collapse: collapse;

@@ -10,5 +10,6 @@ import { WorkspaceService } from '../../core/workspace.service';
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
+  // La plantilla obtiene los indicadores directamente del estado compartido.
   readonly workspace = inject(WorkspaceService);
 }

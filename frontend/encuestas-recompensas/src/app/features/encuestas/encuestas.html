@@ -11,6 +11,7 @@
   <p role="status">{{ mensaje() }}</p>
   <p role="alert" class="error">{{ workspace.error() }}</p>
   <!-- Angular muestra el formulario solo después de elegir una encuesta. -->
+  <!-- Al elegir una encuesta se muestra su formulario con los controles de cada pregunta. -->
   @if (seleccionada(); as e) {
     <section class="profile-card" aria-labelledby="survey-title">
       <h2 id="survey-title" tabindex="-1">{{ e.titulo }}</h2>

@@ -8,6 +8,7 @@ import { calculateReward } from './rewards.js';
 import { seedDemo } from './seed.js';
 
 const scrypt = promisify(derive);
+// La configuración fija cuántas valoraciones con comentario completan un ciclo del cheque.
 const goal = Number(process.env.REWARD_GOAL ?? 8);
 if (![8, 10].includes(goal)) throw new Error('REWARD_GOAL debe ser 8 o 10.');
 // Abrimos la conexión una vez. Todas las rutas usan las mismas colecciones.
@@ -27,6 +28,7 @@ if (process.env.SEED_DEMO === 'true') await seedDemo(db);
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1500kb' }));
+// Las peticiones que modifican datos deben traer un objeto JSON. Las respuestas de la API se entregan sin caché.
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   if (!['GET', 'HEAD'].includes(req.method) && !req.is('application/json')) {
@@ -42,12 +44,14 @@ app.use('/api', (req, res, next) => {
 function failure(status, message) {
   return Object.assign(new Error(message), { status });
 }
+// Las rutas reutilizan estas validaciones para devolver errores de formulario coherentes.
 function text(value, max, min = 0) {
   if (typeof value !== 'string' || value.trim().length < min || value.trim().length > max) {
     throw failure(400, 'Revisa los campos del formulario.');
   }
   return value.trim();
 }
+// Convertimos el correo a minúsculas antes de guardarlo o buscar la cuenta.
 function emailOf(value) {
   const email = text(value, 254, 1).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw failure(400, 'Correo no válido.');
@@ -67,7 +71,9 @@ function flag(value) {
 async function passwordHash(password, salt = randomBytes(16).toString('hex')) {
   return salt + ':' + (await scrypt(password, salt, 64)).toString('hex');
 }
+// Si el correo no existe, el inicio de sesión sigue calculando una huella con este valor de referencia.
 const dummy = await passwordHash(randomUUID());
+// Los DTO seleccionan los campos que Angular recibe en cada respuesta.
 const sessionDto = ({ nombre, email, rol }) => ({ nombre, email, rol });
 const profileDto = (u) => ({
   correo: u.email, nombre: u.nombre, apellidos: u.apellidos ?? '', nick: u.nick ?? '',
@@ -98,6 +104,7 @@ async function signedIn(req, res, next) {
   if (!req.user) throw failure(401, 'Inicia sesión con una cuenta activa.');
   next();
 }
+// Este middleware comprueba los permisos después de que signedIn haya identificado la cuenta.
 function role(rol) {
   return (req, res, next) => {
     if (req.user.rol !== rol) throw failure(403, 'Tu cuenta no tiene permiso para esta acción.');
@@ -112,12 +119,14 @@ async function newUser(email, nombre, password, rol = 'USER') {
   await users.insertOne(user);
   return user;
 }
+// El primer administrador puede crearse al arrancar con las variables de entorno.
 if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
   const email = emailOf(process.env.ADMIN_EMAIL);
   if (!await users.findOne({ email })) {
     await newUser(email, 'Administrador', text(process.env.ADMIN_PASSWORD, 128, 12), 'ADMIN');
   }
 }
+// La comprobación de salud incluye una consulta a MongoDB.
 app.get('/api/health', async (req, res) => {
   await db.command({ ping: 1 });
   res.json({ ok: true });
@@ -146,6 +155,7 @@ app.post('/api/auth/logout', async (req, res) => {
   if (id) await sessions.deleteOne({ _id: id });
   res.clearCookie('encuestados', cookie).sendStatus(204);
 });
+// Express ejecuta los middleware en orden. Desde este punto se exige una sesión activa.
 app.use('/api', signedIn);
 app.get('/api/auth/me', (req, res) => res.json(sessionDto(req.user)));
 app.get('/api/me/profile', (req, res) => res.json(profileDto(req.user)));
@@ -235,12 +245,14 @@ app.post('/api/rewards/:id/redemptions', role('USER'), async (req, res) => {
 });
 // Todas las rutas de este apartado requieren el rol de administrador.
 app.use('/api/admin', role('ADMIN'));
+// Cada catálogo tiene un contador. MongoDB incrementa el valor y devuelve el nuevo identificador en una sola operación.
 async function nextId(key) {
   const counter = await db.collection('counters').findOneAndUpdate(
     { _id: key }, { $inc: { value: 1 } }, { upsert: true, returnDocument: 'after' },
   );
   return counter.value;
 }
+// Una encuesta nueva se publica activa y guarda cada pregunta por separado.
 app.post('/api/admin/surveys', async (req, res) => {
   const { titulo, descripcion, preguntas, marca = '' } = req.body;
   if (!Array.isArray(preguntas) || preguntas.length < 1 || preguntas.length > 10) {
@@ -254,6 +266,7 @@ app.post('/api/admin/surveys', async (req, res) => {
   await surveys.insertOne({ ...survey });
   res.status(201).json(survey);
 });
+// El catálogo guarda los importes en céntimos enteros. Angular convierte los euros antes de enviar el formulario.
 app.post('/api/admin/rewards', async (req, res) => {
   const { nombre, descripcion, puntos } = req.body;
   const reward = {
@@ -263,6 +276,7 @@ app.post('/api/admin/rewards', async (req, res) => {
   await rewards.insertOne({ ...reward });
   res.status(201).json(reward);
 });
+// Encuestas y premios comparten el cambio de disponibilidad. El nombre del campo depende del catálogo.
 for (const [path, collection, field] of [['surveys', surveys, 'activa'], ['rewards', rewards, 'activo']]) {
   app.patch('/api/admin/' + path + '/:id', async (req, res) => {
     const result = await collection.findOneAndUpdate(
@@ -273,6 +287,7 @@ for (const [path, collection, field] of [['surveys', surveys, 'activa'], ['rewar
     res.json(result);
   });
 }
+// El administrador puede gestionar otras cuentas. Al suspender una cuenta se eliminan sus sesiones.
 app.patch('/api/admin/users/:email', async (req, res) => {
   const email = emailOf(req.params.email);
   if (email === req.user.email) throw failure(409, 'No puedes cambiar tus propios permisos.');
@@ -291,14 +306,17 @@ app.patch('/api/admin/users/:email', async (req, res) => {
 app.patch('/api/admin/redemptions/:id', async (req, res) => {
   const result = await users.findOneAndUpdate(
     { 'cheques.id': req.params.id },
+    // El operador posicional $ actualiza el cheque cuyo identificador coincidió en la consulta.
     { $set: { 'cheques.$.estado': 'entregado' } },
     { returnDocument: 'after', projection: { cheques: 1 } },
   );
   if (!result) throw failure(404, 'El canje no existe.');
   res.json(result.cheques.find((c) => c.id === req.params.id));
 });
+// Las URL desconocidas y los errores de las rutas devuelven el mismo formato JSON.
 app.use((req, res) => res.status(404).json({ error: { message: 'Ruta no encontrada.' } }));
 app.use((error, req, res, next) => {
+  // MongoDB usa el código 11000 para avisar de un valor duplicado en un índice único.
   const status = error.code === 11000 ? 409 : error.status ?? 500;
   if (status >= 500) console.error(error);
   const message = status === 500 ? 'Error interno del servidor.'

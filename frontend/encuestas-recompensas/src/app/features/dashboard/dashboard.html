@@ -10,6 +10,7 @@
     <a routerLink="/perfil" class="action">Editar perfil →</a>
   </header>
   <p class="error" role="alert">{{ workspace.error() }}</p>
+  <!-- Los indicadores se actualizan cuando cambia el estado de WorkspaceService. -->
   <section class="metrics" aria-label="Resumen de participación">
     <article class="metric">
       <span>Encuestas completadas</span><strong>{{ workspace.datos().completadas.length }}</strong>

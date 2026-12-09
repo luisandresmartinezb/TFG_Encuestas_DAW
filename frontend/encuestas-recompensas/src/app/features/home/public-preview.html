@@ -7,6 +7,7 @@
     <a class="secondary" routerLink="/">Volver al inicio</a>
   </header>
 
+  <!-- La ruta selecciona entre el ejemplo de canje y el ejemplo de encuesta. -->
   @if (recompensas) {
     <app-reward-balance titulo="Saldo de ejemplo" [saldo]="saldo()" [canjeado]="canjeado()" />
     <h2>Catálogo de ejemplo</h2>

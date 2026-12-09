@@ -5,46 +5,34 @@
     <div class="sidebar-title">Administración</div>
     <p>Encuestados</p>
     <nav aria-label="Secciones de administración">
-      <button
-        [class.selected]="tab === 'resumen'"
-        [attr.aria-current]="tab === 'resumen' ? 'page' : null"
-        (click)="cambiar('resumen')"
-      >
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#grid" /></svg> Resumen
-      </button>
-      <button
-        [class.selected]="tab === 'usuarios'"
-        [attr.aria-current]="tab === 'usuarios' ? 'page' : null"
-        (click)="cambiar('usuarios')"
-      >
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#person" /></svg> Usuarios
-      </button>
-      <button
-        [class.selected]="tab === 'encuestas'"
-        [attr.aria-current]="tab === 'encuestas' ? 'page' : null"
-        (click)="cambiar('encuestas')"
-      >
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#survey" /></svg> Encuestas
-      </button>
-      <button
-        [class.selected]="tab === 'recompensas'"
-        [attr.aria-current]="tab === 'recompensas' ? 'page' : null"
-        (click)="cambiar('recompensas')"
-      >
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#gift" /></svg> Recompensas y cheques
-      </button>
-      <button
-        [class.selected]="tab === 'estadisticas'"
-        [attr.aria-current]="tab === 'estadisticas' ? 'page' : null"
-        (click)="cambiar('estadisticas')"
-      >
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/images/interface-icons.svg#chart" /></svg> Resultados
-      </button>
+      <!-- Cada botón usa el identificador de su sección para cambiar la pestaña activa. -->
+      @for (seccion of secciones; track seccion.id) {
+        <button
+          type="button"
+          [class.selected]="seccionActual === seccion.id"
+          [attr.aria-current]="seccionActual === seccion.id ? 'page' : null"
+          (click)="cambiar(seccion.id)"
+        >
+          <svg
+            class="ui-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <use [attr.href]="'/images/interface-icons.svg#' + seccion.icono" />
+          </svg>
+          {{ seccion.etiqueta }}
+        </button>
+      }
       <a routerLink="/perfil">Mi perfil y fotografía</a><a routerLink="/">← Ir al inicio</a>
     </nav>
   </aside>
   <section class="admin-content">
-    @if (tab === 'resumen') {
+    @if (seccionActual === 'resumen') {
       <h1>Panel de administración</h1>
       <p>Encuestas, participantes y recompensas en un solo lugar.</p>
       <div class="metrics">
@@ -67,66 +55,25 @@
       </div>
     }
     <!-- Cada pestaña muestra únicamente las herramientas de un apartado. -->
-    @if (tab === 'usuarios') {
-      <header class="section-head users-heading">
-        <div>
-          <h1>Gestión de usuarios</h1>
-          <p>Consulta las cuentas registradas y administra su acceso.</p>
-        </div>
-        @let total = workspace.datos().usuarios.length;
-        <span class="pill">{{ total }} {{ total === 1 ? 'cuenta registrada' : 'cuentas registradas' }}</span>
-      </header>
-      <ul class="users-list" aria-label="Cuentas registradas">
-        @for (u of workspace.datos().usuarios; track u.correo) {
-          <li class="user-card data-card">
-            <div class="user-identity">
-              <span class="icon-tile" aria-hidden="true">{{ u.nombre.slice(0, 1).toUpperCase() }}</span>
-              <div>
-                <h2>{{ u.nombre }}</h2>
-                <p>{{ u.correo }}</p>
-              </div>
-            </div>
-            <div class="user-badges">
-              <span class="user-badge">{{ u.rol === 'ADMIN' ? 'Administrador' : 'Usuario' }}</span>
-              <span class="user-badge user-status" [class.suspended]="!u.activo">
-                {{ u.activo ? 'Activo' : 'Suspendido' }}
-              </span>
-            </div>
-            <div class="user-actions">
-              @if (u.correo === auth.usuario()?.email) {
-                <p><strong>Tu cuenta</strong><br />Otro administrador puede cambiar su estado o rol.</p>
-              } @else {
-                <button
-                  type="button"
-                  [disabled]="workspace.ocupado()"
-                  (click)="workspace.cambiarUsuario(u.correo)"
-                  [attr.aria-label]="(u.activo ? 'Suspender a ' : 'Activar a ') + u.nombre"
-                >
-                  {{ u.activo ? 'Suspender' : 'Activar' }}
-                </button>
-                <button
-                  type="button"
-                  [disabled]="workspace.ocupado()"
-                  (click)="workspace.cambiarRol(u.correo, u.rol === 'ADMIN' ? 'USER' : 'ADMIN')"
-                  [attr.aria-label]="(u.rol === 'ADMIN' ? 'Quitar el rol de administrador a ' : 'Dar el rol de administrador a ') + u.nombre"
-                >
-                  {{ u.rol === 'ADMIN' ? 'Quitar rol de administrador' : 'Dar rol de administrador' }}
-                </button>
-              }
-            </div>
-          </li>
-        } @empty {
-          <li class="data-card">Todavía no hay cuentas para mostrar.</li>
-        }
-      </ul>
+    @if (seccionActual === 'usuarios') {
+      <app-admin-usuarios />
     }
-    @if (tab === 'encuestas') {
+    <!-- El formulario publica encuestas y el listado permite cambiar su disponibilidad. -->
+    @if (seccionActual === 'encuestas') {
       <h1>Gestión de encuestas</h1>
       <form class="editor-card" [formGroup]="encuesta" (ngSubmit)="crearEncuesta()">
         <h2>Nueva encuesta</h2>
         <div class="form-grid">
-          <label>Título *<input formControlName="titulo" maxlength="120" placeholder="Ej. Valoración del menú" required /></label>
-          <label>Marca <input formControlName="marca" maxlength="80" placeholder="Ej. Burger King" /></label>
+          <label
+            >Título *<input
+              formControlName="titulo"
+              maxlength="120"
+              placeholder="Ej. Valoración del menú"
+              required
+          /></label>
+          <label
+            >Marca <input formControlName="marca" maxlength="80" placeholder="Ej. Burger King"
+          /></label>
           <label class="full-width"
             >Descripción<textarea formControlName="descripcion" rows="2" maxlength="500"></textarea>
           </label>
@@ -142,9 +89,8 @@
         </div>
         <p id="questions-help">
           Puedes elegir cualquier marca o producto, como un menú de McDonald’s, y preguntar por su
-          sabor, precio o presentación.
-          Escribe una pregunta por línea: de 1 a 10 preguntas, máximo 250 caracteres cada una. Se
-          responderán de 0 a 5 estrellas.
+          sabor, precio o presentación. Escribe una pregunta por línea: de 1 a 10 preguntas, máximo
+          250 caracteres cada una. Se responderán de 0 a 5 estrellas.
         </p>
         @if (encuesta.touched && encuesta.invalid) {
           <p class="error">Completa el título y las preguntas.</p>
@@ -179,7 +125,8 @@
         }
       </div>
     }
-    @if (tab === 'recompensas') {
+    <!-- Esta pestaña reúne el catálogo de premios y las solicitudes de entrega. -->
+    @if (seccionActual === 'recompensas') {
       <h1>Recompensas y cheques</h1>
       <form class="editor-card" [formGroup]="premio" (ngSubmit)="crearPremio()">
         <h2>Nueva recompensa</h2>
@@ -258,62 +205,8 @@
         </table>
       </div>
     }
-    @if (tab === 'estadisticas') {
-      <h1>Resultados</h1>
-      <div class="metrics">
-        <article class="metric">
-          <span>Respuestas recibidas</span
-          ><strong>{{ workspace.datos().respuestas.length }}</strong>
-        </article>
-        <article class="metric">
-          <span>Cheques solicitados</span><strong>{{ workspace.datos().cheques.length }}</strong>
-        </article>
-        <article class="metric">
-          <span>Encuestas activas</span><strong>{{ activas() }}</strong>
-        </article>
-      </div>
-      <h2>Resultados por encuesta</h2>
-      <div class="survey-charts">
-        @for (resultado of resultados(); track resultado.encuesta.id) {
-          <figure class="data-card survey-chart">
-            <figcaption>{{ resultado.encuesta.titulo }}</figcaption>
-            @if (resultado.total) {
-              <p>Respuestas: {{ resultado.total }} · Media: {{ workspace.promedio(resultado.encuesta.id) }}/5</p>
-              <ul aria-label="Distribución de valoraciones de 0 a 5 estrellas">
-                @for (cantidad of resultado.recuentos; track $index) {
-                  <li>
-                    <span>{{ $index }} <span aria-hidden="true">★</span><span class="sr-only"> estrellas</span></span>
-                    <span class="chart-track" aria-hidden="true">
-                      <span class="chart-bar" [style.width.%]="cantidad / resultado.total * 100"></span>
-                    </span>
-                    <strong>{{ cantidad }}</strong>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p>Todavía no hay respuestas.</p>
-            }
-          </figure>
-        } @empty {
-          <p>Publica una encuesta para ver sus resultados aquí.</p>
-        }
-      </div>
-      <h2>Últimas respuestas</h2>
-      <div class="data-card">
-        @for (r of workspace.datos().respuestas; track r.id) {
-          <div class="data-row">
-            <div>
-              <strong>{{ r.titulo }}</strong>
-              <p>{{ r.correo }} · {{ r.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
-              <p>Valoraciones: {{ r.valores.join(' / ') }}</p>
-            </div>
-            <span class="pill">{{ r.estrellas }}/5 · {{ workspace.euros(r.puntos) }}</span>
-            <p>{{ r.comentario }}</p>
-          </div>
-        } @empty {
-          <p>Los resultados aparecerán cuando un usuario responda una encuesta.</p>
-        }
-      </div>
+    @if (seccionActual === 'estadisticas') {
+      <app-admin-resultados [activas]="activas()" />
     }
     <p role="status">{{ mensaje() }}</p>
     <p role="alert" class="error">{{ workspace.error() }}</p>

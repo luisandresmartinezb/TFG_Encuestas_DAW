@@ -5,6 +5,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Login } from './login';
+import { AuthService } from '../../../core/auth.service';
 
 describe('Login', () => {
   let component: Login;
@@ -23,5 +24,18 @@ describe('Login', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('envía el acceso de la cuenta de demostración al pulsar su botón', async () => {
+    const entrar = vi.spyOn(TestBed.inject(AuthService), 'entrar').mockResolvedValue();
+    component.cuentasDemo.set([
+      { nombre: 'Luis', email: 'luis@example.com', password: 'clave-de-prueba' },
+    ]);
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('.demo-accounts button').click();
+    await fixture.whenStable();
+
+    expect(entrar).toHaveBeenCalledWith('luis@example.com', 'clave-de-prueba');
   });
 });

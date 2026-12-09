@@ -23,6 +23,7 @@ const temas = new Map([
   ['envios', { nombre: 'Envíos', icono: 'parcel' }],
 ]);
 
+// Normalizamos el texto antes de buscar una coincidencia en los catálogos de marca y tema.
 function normalizar(texto: string): string {
   return texto.trim().toLowerCase().normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
@@ -73,6 +74,7 @@ export class SurveyBrand {
   readonly tema = computed(() =>
     temas.get(normalizar(this.titulo())) ?? { nombre: 'Encuesta general', icono: 'survey' },
   );
+  // Si hay una marca conocida, la plantilla utiliza su imagen.
   readonly icono = computed(() => {
     const archivo = iconosMarca.get(normalizar(this.marca() ?? ''));
     return archivo ? '/images/marcas/' + archivo + '.png' : null;

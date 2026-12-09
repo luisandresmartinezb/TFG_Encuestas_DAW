@@ -35,6 +35,7 @@ export class Perfil {
   readonly guardando = signal(false);
   private readonly fotoEditada = signal(false);
   private lectura = 0;
+  // Aplicamos el perfil recibido a los campos que todavía no se han editado.
   constructor() {
     effect(() => {
       const profile = this.profiles.perfil();
@@ -74,6 +75,7 @@ export class Perfil {
       this.guardando.set(false);
     }
   }
+  // Invalidamos cualquier lectura anterior y dejamos el cambio pendiente de guardar.
   quitarFoto(): void {
     this.lectura++;
     this.leyendo.set(false);
@@ -103,6 +105,7 @@ export class Perfil {
       const image = new Image();
       image.src = url;
       await image.decode();
+      // Reducimos la foto a 512 píxeles como máximo en su lado más largo.
       const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -113,6 +116,7 @@ export class Perfil {
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       const data = canvas.toDataURL('image/jpeg', 0.85);
+      // Una lectura anterior no debe sustituir la última foto elegida.
       if (lectura === this.lectura) {
         this.fotoEditada.set(true);
         this.imagen.set(data);
@@ -122,6 +126,7 @@ export class Perfil {
       if (lectura === this.lectura)
         this.error.set('No se ha podido leer la imagen. Selecciona otra fotografía.');
     } finally {
+      // Soltamos la URL temporal después de preparar la vista previa.
       URL.revokeObjectURL(url);
       if (lectura === this.lectura) this.leyendo.set(false);
     }

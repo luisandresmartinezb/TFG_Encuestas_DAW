@@ -15,6 +15,7 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly api = inject(ApiService);
   private readonly estado = signal<Sesion | null>(null);
+  // Los componentes pueden leer la sesión. AuthService controla cuándo se modifica.
   readonly usuario = this.estado.asReadonly();
   readonly autenticado = computed(() => this.estado() !== null);
   // Las rutas protegidas esperan esta consulta para recuperar la sesión al recargar.
@@ -36,6 +37,7 @@ export class AuthService {
     this.estado.set(session);
     await this.router.navigateByUrl(session.rol === 'ADMIN' ? '/admin' : '/dashboard');
   }
+  // El servidor borra la sesión y después Angular limpia su estado y vuelve a la portada.
   async salir(): Promise<void> {
     await this.api.post('/auth/logout', {});
     this.estado.set(null);

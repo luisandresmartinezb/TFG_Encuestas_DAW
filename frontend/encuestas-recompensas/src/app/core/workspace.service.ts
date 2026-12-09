@@ -5,6 +5,7 @@ import { AuthService, Rol } from './auth.service';
 import { ProfileService } from './profile.service';
 import { ApiService, apiError } from './api.service';
 
+// Estos DTO describen los campos que intercambian Angular y la API.
 export interface EncuestaDto {
   id: number;
   titulo: string;
@@ -84,6 +85,7 @@ export class WorkspaceService {
   private revision = 0;
   readonly error = signal('');
   readonly ocupado = signal(false);
+  // Combinamos el estado del panel, el perfil y los identificadores que usan los listados.
   readonly datos = computed(() => {
     const d = this.estado();
     const perfil = this.profiles.perfil();
@@ -112,6 +114,7 @@ export class WorkspaceService {
         .length,
   );
 
+  // Al cambiar de sesión, vaciamos los datos anteriores y volvemos a consultar el panel.
   constructor() {
     effect(() => {
       const session = this.auth.usuario();
@@ -145,6 +148,7 @@ export class WorkspaceService {
       this.ocupado.set(false);
     }
   }
+  // El servidor guarda la respuesta y calcula cuánto saldo corresponde.
   completar(id: number, valores: number[], estrellas: number, comentario: string) {
     return this.guardar(() =>
       this.api.post<RespuestaDto>('/surveys/' + id + '/responses', {
@@ -157,6 +161,7 @@ export class WorkspaceService {
   canjear(id: number) {
     return this.guardar(() => this.api.post<CanjeDto>('/rewards/' + id + '/redemptions', {}));
   }
+  // Quitamos los espacios de los extremos y descartamos las líneas vacías antes de publicar.
   agregarEncuesta(titulo: string, preguntas: string[], descripcion: string, marca = '') {
     return this.guardar(() =>
       this.api.post('/admin/surveys', {
@@ -172,6 +177,7 @@ export class WorkspaceService {
     if (survey)
       void this.guardar(() => this.api.patch('/admin/surveys/' + id, { activa: !survey.activa }));
   }
+  // Convertimos los euros del formulario a los céntimos enteros que guarda la API.
   agregarPremio(nombre: string, euros: number) {
     return this.guardar(() =>
       this.api.post('/admin/rewards', {
@@ -186,6 +192,7 @@ export class WorkspaceService {
     if (reward)
       void this.guardar(() => this.api.patch('/admin/rewards/' + id, { activo: !reward.activo }));
   }
+  // Buscamos la cuenta por correo y enviamos el estado contrario al actual.
   cambiarUsuario(correo: string) {
     const user = this.estado().usuarios.find((u) => u.correo === correo);
     if (user)
@@ -203,6 +210,7 @@ export class WorkspaceService {
   entregarCheque(id: string) {
     return this.guardar(() => this.api.patch('/admin/redemptions/' + encodeURIComponent(id), {}));
   }
+  // Calculamos la media de la valoración general de las respuestas de esa encuesta.
   promedio(id: number): string {
     const responses = this.estado().respuestas.filter((r) => r.encuestaId === id);
     return responses.length

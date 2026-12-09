@@ -6,6 +6,7 @@ const topics = [
   'Espacios verdes', 'Formación', 'Atención al cliente', 'Envíos',
 ];
 
+// Los identificadores negativos reservan espacio para los ejemplos sin usar los del contador de administración.
 const catalogoEncuestas = [
   [-101, 'Cinesa', 'Cine: experiencia en sala', 'Valora la compra de entradas y la experiencia durante la película.', ['¿Cómo valoras la facilidad para comprar entradas?', '¿Cómo valoras la imagen, el sonido y la comodidad de la sala?']],
   [-102, 'El Corte Inglés', 'Compras: experiencia en tienda', 'Valora una compra reciente en una tienda física o en línea.', ['¿Cómo valoras la facilidad para encontrar el producto?', '¿Cómo valoras la relación calidad-precio?']],
@@ -25,6 +26,7 @@ const catalogoPremios = [
 export async function seedDemo(db) {
   const surveys = db.collection('surveys');
   const rewards = db.collection('rewards');
+  // Los upserts insertan los ejemplos que faltan. Para las encuestas de marca también sincronizan ese campo.
   await Promise.all([
     ...catalogoEncuestas.map(([id, marca, titulo, descripcion, preguntas]) =>
       surveys.updateOne({ id }, {

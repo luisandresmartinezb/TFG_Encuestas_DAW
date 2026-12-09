@@ -1,0 +1,40 @@
+.survey-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.survey-chart {
+  margin: 0;
+  padding: 20px;
+}
+.survey-chart figcaption {
+  font-weight: 750;
+}
+.survey-chart ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+}
+.survey-chart li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 8px;
+}
+.survey-chart li strong {
+  text-align: right;
+}
+/* La pista tiene el ancho disponible y la barra interior recibe el porcentaje desde Angular. */
+.chart-track,
+.chart-bar {
+  display: block;
+  height: 10px;
+  border-radius: 6px;
+}
+.chart-track {
+  background: var(--tint);
+}
+.chart-bar {
+  background: var(--accent);
+}

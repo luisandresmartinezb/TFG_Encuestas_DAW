@@ -11,6 +11,7 @@ import { AuthService } from '../../../app/core/auth.service';
   styleUrl: './navbar.scss',
 })
 export class Navbar {
+  // La plantilla consulta la sesión y el perfil para elegir los enlaces y el avatar.
   readonly auth = inject(AuthService);
   readonly profiles = inject(ProfileService);
 }

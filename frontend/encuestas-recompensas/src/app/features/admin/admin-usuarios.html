@@ -1,0 +1,65 @@
+<header class="section-head users-heading">
+  <div>
+    <h1>Gestión de usuarios</h1>
+    <p>Consulta las cuentas registradas y administra su acceso.</p>
+  </div>
+  @let total = workspace.datos().usuarios.length;
+  <span class="pill"
+    >{{ total }} {{ total === 1 ? 'cuenta registrada' : 'cuentas registradas' }}</span
+  >
+</header>
+<ul class="users-list" aria-label="Cuentas registradas">
+  <!-- Angular identifica cada tarjeta por el correo único de la cuenta. -->
+  @for (usuario of workspace.datos().usuarios; track usuario.correo) {
+    <li class="user-card data-card">
+      <div class="user-identity">
+        <span class="icon-tile" aria-hidden="true">{{
+          usuario.nombre.slice(0, 1).toUpperCase()
+        }}</span>
+        <div>
+          <h2>{{ usuario.nombre }}</h2>
+          <p>{{ usuario.correo }}</p>
+        </div>
+      </div>
+      <div class="user-badges">
+        <span class="user-badge">{{ usuario.rol === 'ADMIN' ? 'Administrador' : 'Usuario' }}</span>
+        <span class="user-badge user-status" [class.suspended]="!usuario.activo">
+          {{ usuario.activo ? 'Activo' : 'Suspendido' }}
+        </span>
+      </div>
+      <div class="user-actions">
+        <!-- La cuenta de la sesión se distingue para evitar cambios accidentales. -->
+        @if (usuario.correo === auth.usuario()?.email) {
+          <p><strong>Tu cuenta</strong><br />Otro administrador puede cambiar su estado o rol.</p>
+        } @else {
+          <button
+            type="button"
+            [disabled]="workspace.ocupado()"
+            (click)="workspace.cambiarUsuario(usuario.correo)"
+            [attr.aria-label]="(usuario.activo ? 'Suspender a ' : 'Activar a ') + usuario.nombre"
+          >
+            {{ usuario.activo ? 'Suspender' : 'Activar' }}
+          </button>
+          <button
+            type="button"
+            [disabled]="workspace.ocupado()"
+            (click)="
+              workspace.cambiarRol(usuario.correo, usuario.rol === 'ADMIN' ? 'USER' : 'ADMIN')
+            "
+            [attr.aria-label]="
+              (usuario.rol === 'ADMIN'
+                ? 'Quitar el rol de administrador a '
+                : 'Dar el rol de administrador a ') + usuario.nombre
+            "
+          >
+            {{
+              usuario.rol === 'ADMIN' ? 'Quitar rol de administrador' : 'Dar rol de administrador'
+            }}
+          </button>
+        }
+      </div>
+    </li>
+  } @empty {
+    <li class="data-card">Todavía no hay cuentas para mostrar.</li>
+  }
+</ul>

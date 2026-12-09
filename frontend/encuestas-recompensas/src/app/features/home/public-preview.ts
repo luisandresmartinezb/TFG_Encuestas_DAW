@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { RewardBalance } from '../recompensas/reward-balance';
 
+// Las rutas públicas permiten probar el flujo con datos que viven solo en esta pantalla.
 @Component({
   selector: 'app-public-preview',
   imports: [RouterLink, RewardBalance],
@@ -9,6 +10,7 @@ import { RewardBalance } from '../recompensas/reward-balance';
   styleUrls: ['../encuestas/encuestas.scss', '../recompensas/recompensas.scss'],
 })
 export class PublicPreview {
+  // El dato de la ruta indica cuál de las dos demostraciones debe mostrarse.
   readonly recompensas = inject(ActivatedRoute).snapshot.data['recompensas'] === true;
   readonly preguntas = [
     '¿Cómo valoras el sabor de la hamburguesa?',
@@ -24,6 +26,7 @@ export class PublicPreview {
   readonly canjes = signal<string[]>([]);
   private readonly saldoInicial = 2000;
   private readonly canjeadoInicial = 500;
+  // Sumamos los importes de los canjes de ejemplo al importe canjeado inicial.
   readonly canjeado = computed(() =>
     this.premios.filter((premio) => this.canjes().includes(premio.nombre))
       .reduce((total, premio) => total + premio.puntos, this.canjeadoInicial),
@@ -37,6 +40,7 @@ export class PublicPreview {
     this.pendiente.set(null);
   }
 
+  // El ejemplo intercepta el envío del navegador para mostrar una confirmación local.
   enviarEjemplo(event: Event): void {
     event.preventDefault();
     this.encuestaEnviada.set(true);

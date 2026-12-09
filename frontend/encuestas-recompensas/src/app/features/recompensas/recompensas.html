@@ -11,6 +11,7 @@
   <p role="status">{{ mensaje() }}</p>
   <p role="alert" class="error">{{ workspace.error() }}</p>
   <h2>Catálogo de recompensas</h2>
+  <!-- El catálogo cruza el saldo disponible con los premios que ya se han solicitado. -->
   <section class="feature-grid reward-catalog" aria-label="Catálogo de recompensas">
     @for (p of workspace.datos().premios; track p.id) {
       <article class="feature">

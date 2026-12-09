@@ -16,6 +16,7 @@ export class ProfileService {
     const profile = this.data();
     return profile !== null && profile.correo === this.auth.usuario()?.email;
   });
+  // Mientras carga el perfil, usamos el nombre y correo que ya contiene la sesión.
   readonly perfil = computed<PerfilDto>(() => {
     const u = this.auth.usuario();
     const profile = this.data();
@@ -52,12 +53,14 @@ export class ProfileService {
       );
     });
   }
+  // Cambiar esta señal vuelve a ejecutar el efecto de carga.
   recargar(): void {
     this.reintentos.update((valor) => valor + 1);
   }
   async guardar(perfil: PerfilDto): Promise<PerfilDto> {
     const session = this.auth.usuario();
     const guardado = await this.api.patch<PerfilDto>('/me/profile', perfil);
+    // Aplicamos el perfil guardado solo si sigue abierta la misma sesión.
     if (session === this.auth.usuario()) this.data.set(guardado);
     return guardado;
   }

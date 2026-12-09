@@ -1,0 +1,61 @@
+<h1>Resultados</h1>
+<div class="metrics">
+  <article class="metric">
+    <span>Respuestas recibidas</span><strong>{{ workspace.datos().respuestas.length }}</strong>
+  </article>
+  <article class="metric">
+    <span>Cheques solicitados</span><strong>{{ workspace.datos().cheques.length }}</strong>
+  </article>
+  <article class="metric">
+    <span>Encuestas activas</span><strong>{{ activas() }}</strong>
+  </article>
+</div>
+<h2>Resultados por encuesta</h2>
+<div class="survey-charts">
+  <!-- Cada barra expresa qué porcentaje de respuestas corresponde a esa valoración. -->
+  @for (resultado of resultados(); track resultado.encuesta.id) {
+    <figure class="data-card survey-chart">
+      <figcaption>{{ resultado.encuesta.titulo }}</figcaption>
+      @if (resultado.total) {
+        <p>
+          Respuestas: {{ resultado.total }} · Media:
+          {{ workspace.promedio(resultado.encuesta.id) }}/5
+        </p>
+        <ul aria-label="Distribución de valoraciones de 0 a 5 estrellas">
+          @for (cantidad of resultado.recuentos; track $index) {
+            <li>
+              <span
+                >{{ $index }} <span aria-hidden="true">★</span
+                ><span class="sr-only"> estrellas</span></span
+              >
+              <span class="chart-track" aria-hidden="true">
+                <span class="chart-bar" [style.width.%]="(cantidad / resultado.total) * 100"></span>
+              </span>
+              <strong>{{ cantidad }}</strong>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>Todavía no hay respuestas.</p>
+      }
+    </figure>
+  } @empty {
+    <p>Publica una encuesta para ver sus resultados aquí.</p>
+  }
+</div>
+<h2>Últimas respuestas</h2>
+<div class="data-card">
+  @for (r of workspace.datos().respuestas; track r.id) {
+    <div class="data-row">
+      <div>
+        <strong>{{ r.titulo }}</strong>
+        <p>{{ r.correo }} · {{ r.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
+        <p>Valoraciones: {{ r.valores.join(' / ') }}</p>
+      </div>
+      <span class="pill">{{ r.estrellas }}/5 · {{ workspace.euros(r.puntos) }}</span>
+      <p>{{ r.comentario }}</p>
+    </div>
+  } @empty {
+    <p>Los resultados aparecerán cuando un usuario responda una encuesta.</p>
+  }
+</div>

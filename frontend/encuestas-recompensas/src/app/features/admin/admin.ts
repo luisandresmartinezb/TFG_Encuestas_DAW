@@ -5,37 +5,39 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { WorkspaceService } from '../../core/workspace.service';
-import { AuthService } from '../../core/auth.service';
+import { AdminUsuarios } from './admin-usuarios';
+import { AdminResultados } from './admin-resultados';
 import { SurveyBrand } from '../shared/survey-brand';
-type Tab = 'resumen' | 'usuarios' | 'encuestas' | 'recompensas' | 'estadisticas';
+
+// El menú se genera desde esta lista y cada identificador selecciona su vista.
+const SECCIONES = [
+  { id: 'resumen', etiqueta: 'Resumen', icono: 'grid' },
+  { id: 'usuarios', etiqueta: 'Usuarios', icono: 'person' },
+  { id: 'encuestas', etiqueta: 'Encuestas', icono: 'survey' },
+  { id: 'recompensas', etiqueta: 'Recompensas y cheques', icono: 'gift' },
+  { id: 'estadisticas', etiqueta: 'Resultados', icono: 'chart' },
+] as const;
+
+// TypeScript obtiene los identificadores válidos a partir de la lista del menú.
+type Seccion = (typeof SECCIONES)[number]['id'];
+
 @Component({
   selector: 'app-admin',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, SurveyBrand],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, SurveyBrand, AdminUsuarios, AdminResultados],
   templateUrl: './admin.html',
   styleUrl: './admin.scss',
 })
 export class Admin {
   readonly workspace = inject(WorkspaceService);
-  readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   readonly activas = computed(
     () => this.workspace.datos().encuestas.filter((e) => e.activa).length,
   );
   readonly mensaje = signal('');
-  readonly resultados = computed(() => {
-    const { encuestas, respuestas } = this.workspace.datos();
-    const grupos = new Map<number, number[]>();
-    for (const respuesta of respuestas) {
-      const recuentos = grupos.get(respuesta.encuestaId) ?? [0, 0, 0, 0, 0, 0];
-      recuentos[respuesta.estrellas] += 1;
-      grupos.set(respuesta.encuestaId, recuentos);
-    }
-    return encuestas.map((encuesta) => {
-      const recuentos = grupos.get(encuesta.id) ?? [0, 0, 0, 0, 0, 0];
-      return { encuesta, recuentos, total: recuentos.reduce((sum, count) => sum + count, 0) };
-    });
-  });
-  tab: Tab = 'resumen';
+  readonly secciones = SECCIONES;
+  seccionActual: Seccion = 'resumen';
+
+  // Los formularios viven aqu? para conservar el borrador al cambiar de pesta?a.
   readonly encuesta = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/\S/)]],
     marca: ['', Validators.maxLength(80)],
@@ -54,8 +56,9 @@ export class Admin {
       ],
     ],
   });
-  cambiar(tab: Tab): void {
-    this.tab = tab;
+  // Al pasar a otra sección limpiamos los avisos de la anterior.
+  cambiar(seccion: Seccion): void {
+    this.seccionActual = seccion;
     this.mensaje.set('');
     this.workspace.error.set('');
   }
@@ -65,8 +68,10 @@ export class Admin {
       this.encuesta.markAllAsTouched();
       return;
     }
-    const v = this.encuesta.getRawValue();
-    if (await this.workspace.agregarEncuesta(v.titulo, v.preguntas.split(/\r?\n/), v.descripcion, v.marca)) {
+    const { titulo, preguntas, descripcion, marca } = this.encuesta.getRawValue();
+    if (
+      await this.workspace.agregarEncuesta(titulo, preguntas.split(/\r?\n/), descripcion, marca)
+    ) {
       this.encuesta.reset();
       this.mensaje.set('Encuesta creada. Ya aparece en el panel de usuario.');
     }
@@ -76,8 +81,9 @@ export class Admin {
       this.premio.markAllAsTouched();
       return;
     }
-    const v = this.premio.getRawValue();
-    if (await this.workspace.agregarPremio(v.nombre, v.puntos)) {
+    const { nombre, puntos } = this.premio.getRawValue();
+    // Vaciamos el formulario después de que la API confirme el alta.
+    if (await this.workspace.agregarPremio(nombre, puntos)) {
       this.premio.reset();
       this.mensaje.set('Recompensa añadida al catálogo.');
     }

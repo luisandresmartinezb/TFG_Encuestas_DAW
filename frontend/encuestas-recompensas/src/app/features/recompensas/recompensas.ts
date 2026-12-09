@@ -12,6 +12,7 @@ import { RewardBalance } from './reward-balance';
 })
 export class Recompensas {
   readonly workspace = inject(WorkspaceService);
+  // El total canjeado suma los importes de las solicitudes del usuario.
   readonly canjeado = computed(() =>
     this.workspace.misCanjes().reduce((total, canje) => total + canje.puntos, 0),
   );
@@ -23,6 +24,7 @@ export class Recompensas {
     this.mensaje.set('');
     this.workspace.error.set('');
   }
+  // Confirmamos la selección con la API y mostramos el aviso si queda registrada.
   async canjear(): Promise<void> {
     const id = this.pendiente();
     if (id !== null && (await this.workspace.canjear(id)))

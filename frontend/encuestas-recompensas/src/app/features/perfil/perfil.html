@@ -11,6 +11,7 @@
       >← Volver a mi panel</a
     >
   </header>
+  <!-- Si falla la consulta del perfil, se muestra el error y se permite reintentar. -->
   @if (profiles.errorCarga(); as errorCarga) {
     <p role="alert" class="error">{{ errorCarga }}</p>
     <button class="secondary" type="button" (click)="profiles.recargar()">Volver a cargar el perfil</button>

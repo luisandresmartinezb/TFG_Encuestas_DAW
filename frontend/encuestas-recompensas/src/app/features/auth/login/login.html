@@ -1,24 +1,10 @@
-<!-- Programado por Luis Andres.
+﻿<!-- Programado por Luis Andres.
      Este HTML se ha realizado así: El formulario pide correo y contraseña. Angular comprueba los campos antes de enviarlos a la API. -->
 <main class="page">
   <!-- Al enviar el formulario, Angular comprueba los datos y muestra un mensaje si el acceso falla. -->
   <section class="panel auth-card">
     <h1>Iniciar sesión</h1>
     <p class="muted">Accede a tu espacio personal.</p>
-    @if (cuentasDemo().length) {
-      <section class="demo-accounts" aria-label="Cuentas de demostración">
-        <h2>Cuentas de demostración</h2>
-        @for (cuenta of cuentasDemo(); track cuenta.email) {
-          <p>
-            <button type="button" (click)="rellenarDemo(cuenta)" [disabled]="ocupado">
-              Usar {{ cuenta.nombre }}
-            </button>
-            <br />Correo: <code>{{ cuenta.email }}</code>
-            <br />Contraseña: <code>{{ cuenta.password }}</code>
-          </p>
-        }
-      </section>
-    }
     <form [formGroup]="form" (ngSubmit)="iniciarSesion()">
       <label class="form-field"
         >Correo electrónico
@@ -55,6 +41,19 @@
       }
       <button class="btn-primary" type="submit" [disabled]="form.invalid || ocupado">Entrar</button>
     </form>
+    <!-- El bloque opcional permite entrar con una cuenta de prueba local. -->
+    @if (cuentasDemo().length) {
+      <details class="demo-accounts">
+        <summary>Cuentas de demostración</summary>
+        @for (cuenta of cuentasDemo(); track cuenta.email) {
+          <p>
+            <button type="button" (click)="entrarDemo(cuenta)" [disabled]="ocupado">
+              Entrar como {{ cuenta.nombre }}
+            </button>
+          </p>
+        }
+      </details>
+    }
     <p>¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></p>
   </section>
 </main>

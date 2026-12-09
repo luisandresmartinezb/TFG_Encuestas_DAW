@@ -5,6 +5,7 @@
   <section class="panel auth-card">
     <h1>Crear cuenta</h1>
     <p class="muted">Completa tus datos para preparar el registro.</p>
+    <!-- formGroup enlaza los campos de la plantilla con las validaciones de Registro. -->
     <form [formGroup]="form" (ngSubmit)="registrar()">
       <label class="form-field"
         >Nombre *<input

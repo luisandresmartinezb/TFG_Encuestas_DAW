@@ -5,7 +5,9 @@
   border-radius: 12px;
   background: var(--tint);
 }
-.demo-accounts h2 {
+.demo-accounts summary {
+  cursor: pointer;
+  font-weight: 650;
   margin: 0;
   font-size: 1rem;
 }

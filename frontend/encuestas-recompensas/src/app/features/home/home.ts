@@ -10,4 +10,5 @@ import { RouterLink } from '@angular/router';
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
+// La portada es estática. RouterLink permite navegar desde su plantilla.
 export class Home {}

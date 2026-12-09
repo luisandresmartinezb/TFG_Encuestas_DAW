@@ -30,6 +30,7 @@ export class Registro {
   error = '';
   ocupado = false;
   private readonly auth = inject(AuthService);
+  // El formulario combina las reglas de cada campo con la comparación de contraseñas.
   readonly form = this.fb.nonNullable.group(
     {
       nombre: ['', [Validators.required, Validators.maxLength(80), Validators.pattern(/\S/)]],
