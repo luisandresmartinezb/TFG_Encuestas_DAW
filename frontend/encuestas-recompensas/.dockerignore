@@ -1,3 +1,9 @@
 node_modules
 .angular
 dist
+.demo-local
+.env
+.env.*
+*.doc
+*.docx
+*.docm

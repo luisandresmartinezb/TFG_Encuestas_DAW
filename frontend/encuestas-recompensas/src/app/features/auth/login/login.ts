@@ -1,6 +1,6 @@
 // Programado por Luis Andres.
 // Valida el formulario y pide a la API que compruebe el correo y la contraseña.
-import { Component, inject, isDevMode, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { apiError } from '../../../core/api.service';
@@ -31,10 +31,14 @@ export class Login {
   readonly cuentasDemo = signal<CuentaDemo[]>([]);
 
   constructor() {
-    // Las cuentas de prueba solo se cargan en desarrollo y desde localhost.
-    if (isDevMode() && ['localhost', '127.0.0.1'].includes(location.hostname)) {
+    // El servidor de desarrollo y Docker local pueden servir el fichero de prueba.
+    if (['localhost', '127.0.0.1'].includes(location.hostname)) {
       void fetch('/demo-local/credenciales.json')
-        .then((response) => (response.ok ? response.json() : []))
+        .then((response) =>
+          response.ok && response.headers.get('content-type')?.includes('application/json')
+            ? response.json()
+            : [],
+        )
         .then((cuentas) => this.cuentasDemo.set(cuentas))
         .catch(() => undefined);
     }

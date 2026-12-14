@@ -43,13 +43,15 @@
     </form>
     <!-- El bloque opcional permite entrar con una cuenta de prueba local. -->
     @if (cuentasDemo().length) {
-      <details class="demo-accounts">
+      <details class="demo-accounts" open>
         <summary>Cuentas de demostración</summary>
         @for (cuenta of cuentasDemo(); track cuenta.email) {
           <p>
             <button type="button" (click)="entrarDemo(cuenta)" [disabled]="ocupado">
               Entrar como {{ cuenta.nombre }}
             </button>
+            <br />Correo: <code>{{ cuenta.email }}</code>
+            <br />Contraseña: <code>{{ cuenta.password }}</code>
           </p>
         }
       </details>
